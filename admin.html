@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Admin Dashboard | ELG-SPIDERS</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+
+:root {
+  --bg: #05080e;
+  --panel: #101e30;
+  --blue: #087cff;
+  --light: #49bdff;
+  --text: #e4edf8;
+  --muted: #9aacc2;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+}
+
+header {
+  padding: 22px;
+  background: #091321;
+  border-bottom: 1px solid #174b7c;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand {
+  font-size: 19px;
+  font-weight: bold;
+}
+
+.brand span {
+  color: var(--light);
+}
+
+header small {
+  color: var(--light);
+  letter-spacing: 2px;
+}
+
+.container {
+  width: min(1100px, 94%);
+  margin: 35px auto;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid #234363;
+  border-radius: 13px;
+  padding: 25px;
+  margin-bottom: 22px;
+}
+
+h1, h2 {
+  margin-bottom: 15px;
+}
+
+p {
+  color: var(--muted);
+}
+
+input, select {
+  width: 100%;
+  padding: 13px;
+  margin: 9px 0 17px;
+  background: #050b14;
+  color: white;
+  border: 1px solid #294361;
+  border-radius: 7px;
+}
+
+label {
+  font-size: 13px;
+  font-weight: bold;
+}
+
+button {
+  padding: 12px 18px;
+  background: var(--blue);
+  color: white;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.secondary {
+  background: #1b3855;
+}
+
+#loginPanel {
+  max-width: 440px;
+  margin: 70px auto;
+}
+
+#dashboard {
+  display: none;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.stat {
+  padding: 20px;
+  border: 1px solid #234363;
+  background: #0b1726;
+  border-radius: 10px;
+}
+
+.stat strong {
+  display: block;
+  font-size: 27px;
+  color: var(--light);
+}
+
+.stat span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.enquiry {
+  background: #0a1523;
+  border: 1px solid #294361;
+  border-radius: 10px;
+  padding: 18px;
+  margin: 13px 0;
+  overflow-wrap: anywhere;
+}
+
+.enquiry h3 {
+  color: var(--light);
+  margin-bottom: 8px;
+}
+
+.enquiry p {
+  margin: 7px 0;
+}
+
+.enquiry select {
+  max-width: 220px;
+  margin-bottom: 0;
+}
+
+.message {
+  margin: 12px 0;
+  padding: 12px;
+  background: #101e30;
+  border-radius: 7px;
+  white-space: pre-wrap;
+}
+
+.top-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#notice {
+  margin-top: 12px;
+  color: var(--light);
+  overflow-wrap: anywhere;
+}
+
+@media(max-width:600px) {
+  .stats {
+    grid-template-columns: 1fr;
+  }
+
+  .panel {
+    padding: 18px;
+  }
+
+  header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+
+  <div>
+    <div class="brand">✦ ELG-SPIDERS <span>ADMIN</span></div>
+    <small>GLOBAL TECHNOLOGIES</small>
+  </div>
+
+  <button id="logoutButton" class="secondary" hidden>
+    Sign Out
+  </button>
+
+</header>
+
+<main class="container">
+
+  <section id="loginPanel" class="panel">
+
+    <h1>Administrator Login</h1>
+
+    <p>Sign in to manage customer enquiries.</p>
+
+    <form id="loginForm">
+
+      <label for="email">Admin Email</label>
+      <input
+        id="email"
+        type="email"
+        autocomplete="username"
+        required
+      >
+
+      <label for="password">Password</label>
+      <input
+        id="password"
+        type="password"
+        autocomplete="current-password"
+        required
+      >
+
+      <button type="submit" id="loginButton">
+        Sign In
+      </button>
+
+    </form>
+
+    <p id="loginNotice" role="status"></p>
+
+  </section>
+
+
+  <section id="dashboard">
+
+    <div class="panel">
+
+      <h1>Administrator Dashboard</h1>
+
+      <p>Manage your ELG-SPIDERS customer enquiries.</p>
+
+      <p id="adminEmail"></p>
+
+      <div class="top-actions" style="margin-top:16px">
+
+        <button id="refreshButton">
+          Refresh Enquiries
+        </button>
+
+      </div>
+
+      <p id="notice" role="status"></p>
+
+    </div>
+
+
+    <div class="stats">
+
+      <div class="stat">
+        <strong id="totalCount">0</strong>
+        <span>Total Enquiries</span>
+      </div>
+
+      <div class="stat">
+        <strong id="newCount">0</strong>
+        <span>New Enquiries</span>
+      </div>
+
+      <div class="stat">
+        <strong id="completedCount">0</strong>
+        <span>Completed</span>
+      </div>
+
+    </div>
+
+
+    <div class="panel">
+
+      <h2>Customer Enquiries</h2>
+
+      <div id="enquiriesList">
+        <p>Loading enquiries...</p>
+      </div>
+
+    </div>
+
+  </section>
+
+</main>
+
+
+<script>
+
+const SUPABASE_URL =
+  "https://njatlyndlgeqaxcfdyjt.supabase.co";
+
+const SUPABASE_KEY =
+  "sb_publishable_g86X2hlj8POilV_bkrKamg_ayct2k6c";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const loginPanel = document.getElementById("loginPanel");
+const dashboard = document.getElementById("dashboard");
+
+const loginForm = document.getElementById("loginForm");
+const loginNotice = document.getElementById("loginNotice");
+
+const logoutButton = document.getElementById("logoutButton");
+
+const list = document.getElementById("enquiriesList");
+const notice = document.getElementById("notice");
+
+let currentUser = null;
+
+
+// Escape customer-provided text before displaying it.
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, function (character) {
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    }[character];
+  });
+}
+
+
+// Show the login page.
+function showLogin(message = "") {
+
+  loginPanel.style.display = "block";
+  dashboard.style.display = "none";
+  logoutButton.hidden = true;
+
+  loginNotice.textContent = message;
+
+}
+
+
+// Show the admin dashboard.
+function showDashboard(user) {
+
+  currentUser = user;
+
+  loginPanel.style.display = "none";
+  dashboard.style.display = "block";
+  logoutButton.hidden = false;
+
+  document.getElementById("adminEmail").textContent =
+    "Signed in as: " + user.email;
+
+  loadEnquiries();
+
+}
+
+
+// Check administrator permission.
+async function checkAdmin(user) {
+
+  if (!user || user.app_metadata?.role !== "admin") {
+
+    await db.auth.signOut();
+
+    showLogin(
+      "Access denied. This account does not have administrator permission."
+    );
+
+    return false;
+  }
+
+  return true;
+
+}
+
+
+// Login.
+loginForm.addEventListener("submit", async function(event) {
+
+  event.preventDefault();
+
+  const button = document.getElementById("loginButton");
+
+  button.disabled = true;
+  button.textContent = "Signing in...";
+
+  loginNotice.textContent = "";
+
+  try {
+
+    const { data, error } = await db.auth.signInWithPassword({
+
+      email: document.getElementById("email").value.trim(),
+
+      password: document.getElementById("password").value
+
+    });
+
+    if (error) throw error;
+
+    const allowed = await checkAdmin(data.user);
+
+    if (allowed) {
+      showDashboard(data.user);
+    }
+
+  } catch(error) {
+
+    loginNotice.textContent = error.message;
+
+  } finally {
+
+    button.disabled = false;
+    button.textContent = "Sign In";
+
+  }
+
+});
+
+
+// Load customer enquiries.
+async function loadEnquiries() {
+
+  if (!currentUser) return;
+
+  list.innerHTML = "<p>Loading enquiries...</p>";
+
+  notice.textContent = "";
+
+  try {
+
+    const { data, error } = await db
+      .from("customer_enquiries")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    const enquiries = data || [];
+
+    document.getElementById("totalCount").textContent =
+      enquiries.length;
+
+    document.getElementById("newCount").textContent =
+      enquiries.filter(item => item.status === "New").length;
+
+    document.getElementById("completedCount").textContent =
+      enquiries.filter(item => item.status === "Completed").length;
+
+    if (enquiries.length === 0) {
+
+      list.innerHTML = "<p>No customer enquiries yet.</p>";
+
+      return;
+
+    }
+
+    list.innerHTML = enquiries.map(function(item) {
+
+      return `
+
+        <article class="enquiry">
+
+          <h3>${escapeHTML(item.customer_name)}</h3>
+
+          <p><strong>Email:</strong>
+            ${escapeHTML(item.customer_email)}
+          </p>
+
+          <p><strong>Service:</strong>
+            ${escapeHTML(item.requested_service)}
+          </p>
+
+          <p><strong>Date:</strong>
+            ${escapeHTML(new Date(item.created_at).toLocaleString())}
+          </p>
+
+          <div class="message">${escapeHTML(item.message)}</div>
+
+          <label>Status</label>
+
+          <select
+            data-id="${escapeHTML(item.id)}"
+            class="status-select"
+          >
+
+            <option value="New" ${item.status === "New" ? "selected" : ""}>
+              New
+            </option>
+
+            <option value="In Progress" ${item.status === "In Progress" ? "selected" : ""}>
+              In Progress
+            </option>
+
+            <option value="Completed" ${item.status === "Completed" ? "selected" : ""}>
+              Completed
+            </option>
+
+          </select>
+
+        </article>
+
+      `;
+
+    }).join("");
+
+  } catch(error) {
+
+    console.error(error);
+
+    list.innerHTML =
+      "<p>Unable to load enquiries. Check your login and database permissions.</p>";
+
+    notice.textContent = error.message;
+
+  }
+
+}
+
+
+// Update enquiry status.
+list.addEventListener("change", async function(event) {
+
+  if (!event.target.classList.contains("status-select")) return;
+
+  const id = event.target.dataset.id;
+  const status = event.target.value;
+
+  event.target.disabled = true;
+
+  try {
+
+    const { error } = await db
+      .from("customer_enquiries")
+      .update({ status: status })
+      .eq("id", id);
+
+    if (error) throw error;
+
+    notice.textContent = "Enquiry status updated successfully.";
+
+    await loadEnquiries();
+
+  } catch(error) {
+
+    notice.textContent = error.message;
+
+  } finally {
+
+    event.target.disabled = false;
+
+  }
+
+});
+
+
+// Refresh.
+document.getElementById("refreshButton")
+  .addEventListener("click", loadEnquiries);
+
+
+// Sign out.
+logoutButton.addEventListener("click", async function() {
+
+  await db.auth.signOut();
+
+  currentUser = null;
+
+  showLogin("You have signed out.");
+
+});
+
+
+// Restore a valid session when the page opens.
+async function initialise() {
+
+  const { data, error } = await db.auth.getSession();
+
+  if (error || !data.session) {
+    showLogin();
+    return;
+  }
+
+  const user = data.session.user;
+
+  const allowed = await checkAdmin(user);
+
+  if (allowed) {
+    showDashboard(user);
+  }
+
+}
+
+initialise();
+
+</script>
+
+</body>
+</html>

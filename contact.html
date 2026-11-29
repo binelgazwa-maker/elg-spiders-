@@ -2,4 +2,145 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact | ELG-SPIDERS Global Technologies</title>
+
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="page-upgrade.css">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+window.enquirySupabase = window.supabase.createClient(
+  "https://njatlyndlgeqaxcfdyjt.supabase.co",
+  "sb_publishable_g86X2hlj8POilV_bkrKamg_ayct2k6c"
+);
+</script>
+
+<script src="script.js" defer></script>
+</head>
+
+<body class="internal-page">
+
+<header class="header">
+  <a href="index.html" class="logo">
+    <span class="logo-main">✦ ELG-SPIDERS</span>
+    <small>GLOBAL TECHNOLOGIES</small>
+  </a>
+
+  <button class="menu-toggle" type="button">☰</button>
+
+  <nav class="navigation">
+    <a href="index.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="services.html">Services</a>
+    <a href="products.html">Products</a>
+    <a href="portfolio.html">Portfolio</a>
+    <a href="contact.html" class="active">Contact</a>
+  </nav>
+</header>
+
+<main>
+
+<section class="page-hero">
+  <span class="eyebrow">LET'S START A CONVERSATION</span>
+  <h1>Tell us about your <span>idea.</span></h1>
+  <p>Send us your project enquiry. Our team will review your message.</p>
+</section>
+
+<section class="section contact-layout">
+
+  <div class="contact-info">
+    <h2>Let's build something meaningful.</h2>
+
+    <p>
+      Tell us about your project and the digital solution
+      you need.
+    </p>
+
+    <div class="contact-detail">
+      <strong>Email</strong>
+      <a href="mailto:binelgazwa@gmail.com">
+        binelgazwa@gmail.com
+      </a>
+    </div>
+
+    <div class="contact-detail">
+      <strong>Company</strong>
+      <span>ELG-SPIDERS Global Technologies</span>
+    </div>
+  </div>
+
+  <form id="contactForm" class="contact-form">
+
+    <h2>Project Enquiry</h2>
+
+    <label for="name">Full Name *</label>
+    <input
+      id="name"
+      name="name"
+      type="text"
+      minlength="2"
+      maxlength="100"
+      required
+    >
+
+    <label for="email">Email Address *</label>
+    <input
+      id="email"
+      name="email"
+      type="email"
+      maxlength="254"
+      required
+    >
+
+    <label for="service">Requested Service *</label>
+
+    <select id="service" name="service" required>
+      <option value="">Choose a service</option>
+      <option>Website Development</option>
+      <option>App Development</option>
+      <option>Graphic Design</option>
+      <option>Branding</option>
+      <option>AI Creative Services</option>
+      <option>Digital Products</option>
+      <option>General Enquiry</option>
+    </select>
+
+    <label for="message">Your Message *</label>
+
+    <textarea
+      id="message"
+      name="message"
+      rows="6"
+      minlength="10"
+      maxlength="3000"
+      required
+    ></textarea>
+
+    <button type="submit" class="btn primary" id="submitButton">
+      Submit Enquiry →
+    </button>
+
+    <p
+      id="formStatus"
+      class="form-note"
+      role="status"
+      aria-live="polite"
+    ></p>
+
+  </form>
+
+</section>
+
+</main>
+
+<footer class="footer">
+  <h2>ELG-SPIDERS</h2>
+  <p>GLOBAL TECHNOLOGIES</p>
+  <p>© <span class="year"></span> ELG-SPIDERS Global Technologies.</p>
+  <p>binelgazwa@gmail.com</p>
+</footer>
+
+</body>
+</html>

@@ -1,128 +1,108 @@
 document.addEventListener("DOMContentLoaded", function () {
 
-    // Automatically update the copyright year.
-    document.querySelectorAll(".year").forEach(function (element) {
-        element.textContent = new Date().getFullYear();
+  // Copyright year
+  document.querySelectorAll(".year").forEach(function (element) {
+    element.textContent = new Date().getFullYear();
+  });
+
+  // Mobile navigation
+  const menuButton = document.querySelector(".menu-toggle");
+  const navigation = document.querySelector(".navigation");
+
+  if (menuButton && navigation) {
+
+    menuButton.addEventListener("click", function () {
+      const opened = navigation.classList.toggle("open");
+
+      menuButton.setAttribute("aria-expanded", String(opened));
+      menuButton.textContent = opened ? "✕" : "☰";
     });
 
-    // Mobile navigation.
-    const menuButton = document.querySelector(".menu-toggle");
-    const navigation = document.querySelector(".navigation");
-
-    function closeNavigation() {
-        if (!menuButton || !navigation) return;
-
+    navigation.querySelectorAll("a").forEach(function (link) {
+      link.addEventListener("click", function () {
         navigation.classList.remove("open");
         menuButton.setAttribute("aria-expanded", "false");
-        menuButton.setAttribute("aria-label", "Open navigation");
         menuButton.textContent = "☰";
+      });
+    });
+  }
+
+  // Contact form
+  const form = document.getElementById("contactForm");
+
+  if (!form) return;
+
+  const status = document.getElementById("formStatus");
+  const button = document.getElementById("submitButton");
+
+  const serviceField = document.getElementById("service");
+
+  const requestedService =
+    new URLSearchParams(window.location.search).get("service");
+
+  if (serviceField && requestedService) {
+    const option = Array.from(serviceField.options).find(function (item) {
+      return item.text.toLowerCase() === requestedService.toLowerCase();
+    });
+
+    if (option) serviceField.value = option.value;
+  }
+
+  form.addEventListener("submit", async function (event) {
+
+    event.preventDefault();
+
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      return;
     }
 
-    if (menuButton && navigation) {
+    const db = window.enquirySupabase;
 
-        menuButton.addEventListener("click", function () {
-
-            const isOpen = navigation.classList.toggle("open");
-
-            menuButton.setAttribute("aria-expanded", String(isOpen));
-
-            menuButton.setAttribute(
-                "aria-label",
-                isOpen ? "Close navigation" : "Open navigation"
-            );
-
-            menuButton.textContent = isOpen ? "✕" : "☰";
-
-        });
-
-        navigation.querySelectorAll("a").forEach(function (link) {
-            link.addEventListener("click", closeNavigation);
-        });
-
-        // Close menu when Escape is pressed.
-        document.addEventListener("keydown", function (event) {
-            if (event.key === "Escape") {
-                closeNavigation();
-            }
-        });
-
-        // Close menu when clicking outside it.
-        document.addEventListener("click", function (event) {
-
-            if (
-                !navigation.contains(event.target) &&
-                !menuButton.contains(event.target)
-            ) {
-                closeNavigation();
-            }
-
-        });
+    if (!db) {
+      status.textContent = "Connection unavailable. Please try again later.";
+      return;
     }
 
-    // Contact form functionality.
-    const contactForm = document.getElementById("contactForm");
+    const enquiry = {
+      customer_name: document.getElementById("name").value.trim(),
+      customer_email: document.getElementById("email").value.trim(),
+      requested_service: serviceField.value,
+      message: document.getElementById("message").value.trim(),
+      status: "New"
+    };
 
-    if (contactForm) {
+    button.disabled = true;
+    button.textContent = "Submitting...";
+    status.textContent = "Sending your enquiry...";
 
-        const serviceField = document.getElementById("service");
+    try {
 
-        // Automatically select a service from a service-specific link.
-        const requestedService =
-            new URLSearchParams(window.location.search).get("service");
+      const { error } = await db
+        .from("customer_enquiries")
+        .insert([enquiry]);
 
-        if (serviceField && requestedService) {
+      if (error) throw error;
 
-            const matchingOption = Array.from(serviceField.options).find(
-                function (option) {
-                    return option.text.trim().toLowerCase() ===
-                        requestedService.trim().toLowerCase();
-                }
-            );
+      status.textContent =
+        "Your enquiry was submitted successfully. Thank you for contacting ELG-SPIDERS!";
 
-            if (matchingOption) {
-                serviceField.value = matchingOption.value;
-            }
-        }
+      form.reset();
 
-        contactForm.addEventListener("submit", function (event) {
+    } catch (error) {
 
-            event.preventDefault();
+      console.error("Enquiry submission error:", error);
 
-            if (!contactForm.checkValidity()) {
-                contactForm.reportValidity();
-                return;
-            }
+      status.textContent =
+        "We could not submit your enquiry. Please try again later.";
 
-            const name =
-                document.getElementById("name").value.trim();
+    } finally {
 
-            const email =
-                document.getElementById("email").value.trim();
+      button.disabled = false;
+      button.textContent = "Submit Enquiry →";
 
-            const service = serviceField
-                ? serviceField.value
-                : "General Enquiry";
-
-            const message =
-                document.getElementById("message").value.trim();
-
-            const subject = encodeURIComponent(
-                "ELG-SPIDERS Project Enquiry - " + service
-            );
-
-            const body = encodeURIComponent(
-                "Name: " + name +
-                "\nEmail: " + email +
-                "\nService: " + service +
-                "\n\nMessage:\n" + message
-            );
-
-            // Open the visitor's email application.
-            window.location.href =
-                "mailto:binelgazwa@gmail.com?subject=" +
-                subject + "&body=" + body;
-
-        });
     }
+
+  });
 
 });

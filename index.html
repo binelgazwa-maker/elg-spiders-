@@ -3,52 +3,81 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <meta name="description" content="ELG-SPIDERS Global Technologies creates websites, digital experiences, brand identities and creative technology solutions.">
+
     <meta name="theme-color" content="#05080e">
 
     <title>ELG-SPIDERS Global Technologies | Digital Solutions</title>
 
-    <link rel="stylesheet" href="styles.css?v=4">
+    <link rel="stylesheet" href="styles.css?v=5">
     <script src="script.js" defer></script>
 </head>
 
 <body class="dashboard-page">
 
+<!-- HEADER -->
 <header class="header">
 
     <a href="index.html" class="logo" aria-label="ELG-SPIDERS home">
         <span class="logo-main">
             <span class="logo-icon">✦</span> ELG-SPIDERS
         </span>
+
         <small>GLOBAL TECHNOLOGIES</small>
     </a>
 
-    <button class="menu-toggle"
-            type="button"
-            aria-label="Open navigation"
-            aria-expanded="false">
+    <button
+        class="menu-toggle"
+        type="button"
+        aria-label="Open navigation"
+        aria-expanded="false">
         ☰
     </button>
 
+    <!-- MAIN NAVIGATION -->
     <nav class="navigation" aria-label="Main navigation">
-        <a href="index.html" class="active" aria-current="page">Home</a>
+
+        <a href="index.html" class="active" aria-current="page">
+            Home
+        </a>
+
         <a href="about.html">About</a>
+
         <a href="services.html">Services</a>
+
         <a href="products.html">Products</a>
+
         <a href="portfolio.html">Portfolio</a>
+
         <a href="contact.html">Contact</a>
 
-        <!-- ADMIN LOGIN LINK -->
-        <a href="admin.html"
-           style="color:#49bdff;font-weight:800;">
-            Admin Login ↗
+        <!-- ADMIN LOGIN -->
+        <a
+            href="admin.html"
+            style="
+                display:block !important;
+                visibility:visible !important;
+                opacity:1 !important;
+                color:#49bdff !important;
+                font-weight:900 !important;
+                padding:12px 8px;
+                border:1px solid #168cff;
+                border-radius:8px;
+                text-align:center;
+                margin-top:8px;
+            ">
+            ⚙ Admin Login ↗
         </a>
+
     </nav>
 
 </header>
 
 
+<!-- MAIN CONTENT -->
 <main class="dashboard-main">
+
 
     <!-- HERO SECTION -->
     <section class="dashboard-hero">
@@ -92,11 +121,13 @@
 
 
         <!-- COMPANY EMBLEM -->
-        <div class="dashboard-emblem"
-             aria-label="ELG-SPIDERS digital innovation emblem"
-             role="img">
+        <div
+            class="dashboard-emblem"
+            aria-label="ELG-SPIDERS digital innovation emblem"
+            role="img">
 
             <div class="emblem-orbit orbit-a"></div>
+
             <div class="emblem-orbit orbit-b"></div>
 
             <div class="emblem-core">
@@ -112,14 +143,20 @@
     </section>
 
 
-    <!-- MAIN DASHBOARD -->
+
+    <!-- SERVICES HUB -->
     <section class="dashboard-hub" aria-labelledby="hub-title">
 
         <div class="dashboard-section-heading">
 
             <div>
-                <span class="eyebrow">EXPLORE ELG-SPIDERS</span>
-                <h2 id="hub-title">Your digital services hub</h2>
+                <span class="eyebrow">
+                    EXPLORE ELG-SPIDERS
+                </span>
+
+                <h2 id="hub-title">
+                    Your digital services hub
+                </h2>
             </div>
 
             <p class="hub-note">
@@ -131,9 +168,11 @@
 
         <div class="dashboard-grid">
 
+
+            <!-- ABOUT -->
             <a class="dashboard-tile" href="about.html">
 
-                <span class="tile-icon" aria-hidden="true">◈</span>
+                <span class="tile-icon">◈</span>
 
                 <span class="tile-title">
                     About the company
@@ -143,14 +182,15 @@
                     Our story, mission and vision
                 </span>
 
-                <span class="tile-arrow" aria-hidden="true">↗</span>
+                <span class="tile-arrow">↗</span>
 
             </a>
 
 
+            <!-- SERVICES -->
             <a class="dashboard-tile" href="services.html">
 
-                <span class="tile-icon" aria-hidden="true">⌘</span>
+                <span class="tile-icon">⌘</span>
 
                 <span class="tile-title">
                     Our services
@@ -160,14 +200,15 @@
                     Digital services we provide
                 </span>
 
-                <span class="tile-arrow" aria-hidden="true">↗</span>
+                <span class="tile-arrow">↗</span>
 
             </a>
 
 
+            <!-- PRODUCTS -->
             <a class="dashboard-tile" href="products.html">
 
-                <span class="tile-icon" aria-hidden="true">▣</span>
+                <span class="tile-icon">▣</span>
 
                 <span class="tile-title">
                     Digital products
@@ -177,14 +218,15 @@
                     Tools and resources
                 </span>
 
-                <span class="tile-arrow" aria-hidden="true">↗</span>
+                <span class="tile-arrow">↗</span>
 
             </a>
 
 
+            <!-- PORTFOLIO -->
             <a class="dashboard-tile" href="portfolio.html">
 
-                <span class="tile-icon" aria-hidden="true">▤</span>
+                <span class="tile-icon">▤</span>
 
                 <span class="tile-title">
                     Our portfolio
@@ -194,14 +236,15 @@
                     Selected work and concepts
                 </span>
 
-                <span class="tile-arrow" aria-hidden="true">↗</span>
+                <span class="tile-arrow">↗</span>
 
             </a>
 
 
+            <!-- CONTACT -->
             <a class="dashboard-tile" href="contact.html">
 
-                <span class="tile-icon" aria-hidden="true">✉</span>
+                <span class="tile-icon">✉</span>
 
                 <span class="tile-title">
                     Contact us
@@ -211,14 +254,15 @@
                     Speak with our team
                 </span>
 
-                <span class="tile-arrow" aria-hidden="true">↗</span>
+                <span class="tile-arrow">↗</span>
 
             </a>
 
 
+            <!-- START PROJECT -->
             <a class="dashboard-tile tile-featured" href="contact.html">
 
-                <span class="tile-icon" aria-hidden="true">✧</span>
+                <span class="tile-icon">✧</span>
 
                 <span class="tile-title">
                     Start a project
@@ -228,17 +272,18 @@
                     Tell us what you have in mind
                 </span>
 
-                <span class="tile-arrow" aria-hidden="true">↗</span>
+                <span class="tile-arrow">↗</span>
 
             </a>
 
 
-            <!-- ADMIN DASHBOARD CARD -->
-            <a class="dashboard-tile"
-               href="admin.html"
-               style="border-color:#168cff;">
+            <!-- ADMIN DASHBOARD -->
+            <a
+                class="dashboard-tile"
+                href="admin.html"
+                style="border-color:#168cff;">
 
-                <span class="tile-icon" aria-hidden="true">⚙</span>
+                <span class="tile-icon">⚙</span>
 
                 <span class="tile-title">
                     Admin Dashboard
@@ -248,13 +293,15 @@
                     Manage enquiries and client projects
                 </span>
 
-                <span class="tile-arrow" aria-hidden="true">↗</span>
+                <span class="tile-arrow">↗</span>
 
             </a>
+
 
         </div>
 
     </section>
+
 
 
     <!-- CALL TO ACTION -->
@@ -262,7 +309,9 @@
 
         <div>
 
-            <span class="eyebrow">HAVE AN IDEA?</span>
+            <span class="eyebrow">
+                HAVE AN IDEA?
+            </span>
 
             <h2>
                 Let's make your next idea happen.
@@ -282,7 +331,9 @@
 
     </section>
 
+
 </main>
+
 
 
 <!-- FOOTER -->
@@ -299,11 +350,11 @@
     </a>
 
     <a href="admin.html">
-        Admin Login ↗
+        ⚙ Admin Login
     </a>
 
 </footer>
 
 
 </body>
-                    </html>
+    </html>

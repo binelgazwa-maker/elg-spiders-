@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#05080e">
+<meta name="description" content="Private ELG-SPIDERS invoice management portal.">
+<title>Invoice Management | ELG-SPIDERS</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#05080e;--panel:#101e30;--panel2:#0a1523;--blue:#087cff;--light:#49bdff;--text:#e4edf8;--muted:#9aacc2;--line:#234363}
+*{box-sizing:border-box;margin:0;padding:0}body{min-height:100vh;background:radial-gradient(circle at 85% 0%,#0b2340 0,transparent 34%),var(--bg);color:var(--text);font-family:Inter,"Segoe UI",Arial,sans-serif;line-height:1.55}button,input,select,textarea{font:inherit}a{color:inherit;text-decoration:none}
+header{padding:16px clamp(16px,4vw,42px);background:rgba(7,15,26,.96);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:14px;position:sticky;top:0;z-index:10}.brand{font-size:20px;font-weight:850}.brand span{color:var(--light)}header small{display:block;margin-top:2px;color:var(--light);font-size:9px;letter-spacing:3px}.header-actions,.actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.container{width:min(1120px,94%);margin:26px auto 55px}.panel{background:linear-gradient(145deg,#101f32,#0a1421);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:18px;box-shadow:0 12px 34px #0003}.eyebrow{color:var(--light);font-size:10px;font-weight:800;letter-spacing:2.4px}h1,h2,h3{line-height:1.25}h1{font-size:clamp(26px,4vw,36px);margin:7px 0}h2{font-size:21px;margin-bottom:12px}h3{font-size:16px;color:var(--light);margin-bottom:6px}p,.muted{color:var(--muted)}
+button,.button{display:inline-block;border:0;border-radius:8px;padding:11px 15px;background:linear-gradient(135deg,var(--blue),#0754ad);color:white;font-weight:750;cursor:pointer;text-align:center}button:disabled{opacity:.55;cursor:not-allowed}.secondary{background:#1b3855;border:1px solid #315779}.outline{background:transparent;border:1px solid #3978a8;color:var(--light)}
+label{display:block;font-size:12px;font-weight:750;margin:12px 0 6px;color:#d9e7f7}input,select,textarea{display:block;width:100%;padding:11px 12px;color:white;background:#050b14;border:1px solid #294361;border-radius:8px;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--light);box-shadow:0 0 0 3px #49bdff1a}textarea{resize:vertical;min-height:80px}
+#loginPanel{max-width:440px;margin:60px auto}#app{display:none}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.full{grid-column:1/-1}.notice{margin-top:10px;color:var(--light);font-size:13px;overflow-wrap:anywhere}.helper{font-size:11px;margin-top:6px}.topbar,.row-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}.topbar p{font-size:13px}
+.item-list{display:grid;gap:9px;margin-top:12px}.item-row{display:grid;grid-template-columns:minmax(0,1.7fr) 105px 135px 44px;gap:9px;align-items:end;padding:12px;background:#091522;border:1px solid var(--line);border-radius:10px}.item-row label{margin-top:0}.remove-item{background:#46212a;border:1px solid #78404d;padding:10px}
+.summary{max-width:420px;margin:18px 0 0 auto;padding:15px;background:#081421;border:1px solid var(--line);border-radius:10px}.summary-line{display:flex;justify-content:space-between;gap:15px;padding:5px 0;color:var(--muted);font-size:13px}.summary-line.total{margin-top:8px;padding-top:12px;border-top:1px solid var(--line);color:#fff;font-size:19px;font-weight:850}.summary-line strong{color:var(--text)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:17px 0}.stat{padding:15px;background:#091522;border:1px solid var(--line);border-radius:11px}.stat strong{display:block;font-size:25px;color:var(--light)}.stat span{color:var(--muted);font-size:11px}
+.invoice-card{padding:17px;background:var(--panel2);border:1px solid #294361;border-radius:11px;margin:12px 0;overflow-wrap:anywhere}.invoice-card p{font-size:13px;margin:4px 0}.badge{display:inline-block;padding:4px 9px;border-radius:30px;background:#102b45;color:#bfe7ff;border:1px solid #285e89;font-size:10px;font-weight:750}.invoice-actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-top:12px}.invoice-actions select{max-width:150px}.empty{padding:22px;text-align:center;border:1px dashed #315779;border-radius:10px}.hidden{display:none!important}
+footer{text-align:center;color:#71869e;font-size:11px;padding:18px}
+@media(max-width:650px){header{align-items:flex-start}.brand{font-size:16px}.container{margin-top:17px}.panel{padding:16px}.form-grid{grid-template-columns:1fr}.full{grid-column:auto}.item-row{grid-template-columns:1fr 1fr}.item-row .item-description{grid-column:1/-1}.item-row .remove-item{grid-column:1/-1}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:21px}.header-actions{justify-content:flex-end}.header-actions .button{font-size:11px;padding:9px 10px}}
+</style>
+</head>
+<body>
+<header>
+  <div><div class="brand">✦ ELG-SPIDERS <span>INVOICES</span></div><small>GLOBAL TECHNOLOGIES</small></div>
+  <div class="header-actions">
+    <a class="button secondary" href="admin.html">← Admin Dashboard</a>
+    <button id="signOutButton" class="outline hidden" type="button">Sign Out</button>
+  </div>
+</header>
+
+<main class="container">
+  <section id="loginPanel" class="panel">
+    <span class="eyebrow">SECURE ADMINISTRATION</span>
+    <h1>Invoice Management</h1>
+    <p>Sign in with your ELG-SPIDERS administrator account to create and manage invoices.</p>
+    <form id="loginForm">
+      <label for="loginEmail">Admin email</label><input id="loginEmail" type="email" autocomplete="username" required>
+      <label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" required>
+      <button id="loginButton" type="submit" style="width:100%;margin-top:15px">Sign In</button>
+    </form>
+    <p id="loginNotice" class="notice" role="status"></p>
+  </section>
+
+  <section id="app">
+    <div class="panel topbar">
+      <div><span class="eyebrow">BUSINESS CONTROL CENTRE</span><h1>Invoice Generator</h1><p>Create, print and track customer invoices.</p><p id="signedInAs" class="helper"></p></div>
+      <button id="reloadButton" class="secondary" type="button">↻ Refresh Invoices</button>
+    </div>
+
+    <section class="stats">
+      <div class="stat"><strong id="invoiceCount">0</strong><span>Total invoices</span></div>
+      <div class="stat"><strong id="unpaidCount">0</strong><span>Draft / sent</span></div>
+      <div class="stat"><strong id="paidCount">0</strong><span>Paid invoices</span></div>
+    </section>
+
+    <section class="panel">
+      <span class="eyebrow">CREATE DOCUMENT</span>
+      <h2>New customer invoice</h2>
+      <p class="helper">Add the client and services, then save the invoice. Use Print to print it or save it as PDF from your browser.</p>
+      <form id="invoiceForm">
+        <div class="form-grid">
+          <div><label for="invoiceNumber">Invoice number</label><input id="invoiceNumber" readonly></div>
+          <div><label for="invoiceCurrency">Currency</label><select id="invoiceCurrency"><option value="NGN">Nigerian Naira (NGN)</option><option value="USD">US Dollar (USD)</option><option value="GBP">British Pound (GBP)</option><option value="EUR">Euro (EUR)</option></select></div>
+          <div><label for="clientName">Client name *</label><input id="clientName" minlength="2" maxlength="120" required></div>
+          <div><label for="clientEmail">Client email</label><input id="clientEmail" type="email" maxlength="254"></div>
+          <div class="full"><label for="clientAddress">Client address (optional)</label><textarea id="clientAddress" maxlength="500"></textarea></div>
+          <div><label for="issueDate">Issue date *</label><input id="issueDate" type="date" required></div>
+          <div><label for="dueDate">Due date</label><input id="dueDate" type="date"></div>
+        </div>
+
+        <div class="row-heading" style="margin-top:22px">
+          <div><h2 style="margin-bottom:2px">Invoice items</h2><p class="helper">Enter each service or product as a separate line.</p></div>
+          <button id="addItemButton" class="secondary" type="button">＋ Add item</button>
+        </div>
+        <div id="itemRows" class="item-list"></div>
+
+        <div class="form-grid" style="margin-top:15px">
+          <div><label for="taxRate">Tax (%)</label><input id="taxRate" type="number" min="0" max="100" step="0.01" value="0"></div>
+          <div><label for="discount">Discount amount</label><input id="discount" type="number" min="0" step="0.01" value="0"></div>
+          <div class="full"><label for="invoiceNotes">Notes / payment instructions (optional)</label><textarea id="invoiceNotes" maxlength="2000" placeholder="Thank you for choosing ELG-SPIDERS."></textarea></div>
+        </div>
+
+        <div class="summary" aria-live="polite">
+          <div class="summary-line"><span>Subtotal</span><strong id="subtotalText">NGN 0.00</strong></div>
+          <div class="summary-line"><span>Tax</span><strong id="taxText">NGN 0.00</strong></div>
+          <div class="summary-line"><span>Discount</span><strong id="discountText">NGN 0.00</strong></div>
+          <div class="summary-line total"><span>Total</span><strong id="totalText">NGN 0.00</strong></div>
+        </div>
+
+        <div class="actions" style="margin-top:18px"><button id="saveInvoiceButton" type="submit">＋ Save Invoice</button><button id="resetInvoiceButton" class="secondary" type="button">Clear Form</button></div>
+        <p id="formNotice" class="notice" role="status"></p>
+      </form>
+    </section>
+
+    <section class="panel">
+      <div class="row-heading"><div><span class="eyebrow">RECORDS</span><h2>Saved invoices</h2></div><button id="reloadListButton" class="secondary" type="button">Reload</button></div>
+      <div id="invoiceList"><p>Loading invoices...</p></div>
+      <p id="pageNotice" class="notice" role="status"></p>
+    </section>
+  </section>
+</main>
+
+<footer>© <span id="year"></span> ELG-SPIDERS Global Technologies • Private invoice administration</footer>
+
+<script>
+"use strict";
+const SUPABASE_URL = "https://njatlyndlgeqaxcfdyjt.supabase.co";
+const SUPABASE_KEY = "sb_publishable_g86X2hlj8POilV_bkrKamg_ayct2k6c";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = id => document.getElementById(id);
+let currentUser = null;
+let invoiceCache = [];
+$("year").textContent = new Date().getFullYear();
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
+}
+function round2(value) { return Math.round((Number(value) + Number.EPSILON) * 100) / 100; }
+function localISODate(date) {
+  const d = date || new Date();
+  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+}
+function invoiceCode() {
+  const token = (window.crypto && crypto.randomUUID) ? crypto.randomUUID().split("-")[0].toUpperCase() : Math.random().toString(36).slice(2,10).toUpperCase();
+  return "ELG-" + new Date().getFullYear() + "-" + token;
+}
+function money(amount, currency) {
+  try { return new Intl.NumberFormat("en-NG", {style:"currency",currency:currency || "NGN"}).format(Number(amount || 0)); }
+  catch (_) { return (currency || "NGN") + " " + Number(amount || 0).toFixed(2); }
+}
+function dateLabel(value) {
+  if (!value) return "Not set";
+  const d = new Date(value + (String(value).length === 10 ? "T00:00:00" : ""));
+  return Number.isNaN(d.getTime()) ? "Not set" : d.toLocaleDateString();
+}
+function setLogin(message) {
+  currentUser = null;
+  $("loginPanel").style.display = "block";
+  $("app").style.display = "none";
+  $("signOutButton").classList.add("hidden");
+  $("loginNotice").textContent = message || "";
+}
+function setApp(user) {
+  currentUser = user;
+  $("loginPanel").style.display = "none";
+  $("app").style.display = "block";
+  $("signOutButton").classList.remove("hidden");
+  $("signedInAs").textContent = "Signed in as " + (user.email || "administrator");
+  resetInvoiceForm();
+  loadInvoices();
+}
+async function requireAdmin(user) {
+  if (!user || user.app_metadata?.role !== "admin") {
+    await db.auth.signOut();
+    setLogin("Access denied. This account does not have administrator permission.");
+    return false;
+  }
+  return true;
+}
+function addItemRow(description, quantity, price) {
+  const row = document.createElement("div");
+  row.className = "item-row";
+  row.innerHTML =
+    '<div class="item-description"><label>Service / product *</label><input class="item-name" maxlength="180" required placeholder="Website development"></div>' +
+    '<div><label>Quantity</label><input class="item-quantity" type="number" min="0.01" step="0.01" value="1" required></div>' +
+    '<div><label>Unit price</label><input class="item-price" type="number" min="0" step="0.01" value="0" required></div>' +
+    '<button type="button" class="remove-item" aria-label="Remove item">×</button>';
+  row.querySelector(".item-name").value = description || "";
+  if (quantity !== undefined) row.querySelector(".item-quantity").value = quantity;
+  if (price !== undefined) row.querySelector(".item-price").value = price;
+  $("itemRows").appendChild(row);
+  row.addEventListener("input", updateTotals);
+  row.querySelector(".remove-item").addEventListener("click", () => {
+    if ($("itemRows").children.length > 1) row.remove();
+    updateTotals();
+  });
+  updateTotals();
+}
+function resetInvoiceForm() {
+  $("invoiceForm").reset();
+  $("invoiceNumber").value = invoiceCode();
+  $("issueDate").value = localISODate();
+  const due = new Date();
+  due.setDate(due.getDate() + 7);
+  $("dueDate").value = localISODate(due);
+  $("itemRows").innerHTML = "";
+  addItemRow("", 1, 0);
+  $("formNotice").textContent = "";
+  updateTotals();
+}
+function readItems() {
+  return Array.from(document.querySelectorAll(".item-row")).map(row => {
+    const description = row.querySelector(".item-name").value.trim();
+    const quantity = Number(row.querySelector(".item-quantity").value);
+    const unit_price = round2(row.querySelector(".item-price").value);
+    return {description, quantity, unit_price, line_total:round2(quantity * unit_price)};
+  });
+}
+function calculateTotals() {
+  const items = readItems();
+  const subtotal = round2(items.reduce((sum, item) => sum + item.line_total, 0));
+  const taxRate = Number($("taxRate").value || 0);
+  const taxAmount = round2(subtotal * taxRate / 100);
+  const discount = round2($("discount").value || 0);
+  return {items,subtotal,taxRate,taxAmount,discount,total:round2(subtotal + taxAmount - discount)};
+}
+function updateTotals() {
+  if (!$("subtotalText")) return;
+  const totals = calculateTotals();
+  const currency = $("invoiceCurrency").value || "NGN";
+  $("subtotalText").textContent = money(totals.subtotal,currency);
+  $("taxText").textContent = money(totals.taxAmount,currency) + " (" + (Number.isFinite(totals.taxRate) ? totals.taxRate : 0) + "%)";
+  $("discountText").textContent = money(totals.discount,currency);
+  $("totalText").textContent = money(Math.max(0,totals.total),currency);
+}
+$("addItemButton").addEventListener("click", () => addItemRow("",1,0));
+["taxRate","discount","invoiceCurrency"].forEach(id => $(id).addEventListener("input",updateTotals));
+$("resetInvoiceButton").addEventListener("click",resetInvoiceForm);
+
+$("loginForm").addEventListener("submit",async event => {
+  event.preventDefault();
+  const button = $("loginButton");
+  button.disabled = true;
+  button.textContent = "Signing in...";
+  $("loginNotice").textContent = "";
+  try {
+    const result = await db.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});
+    if (result.error) throw result.error;
+    if (await requireAdmin(result.data.user)) setApp(result.data.user);
+  } catch (error) {
+    $("loginNotice").textContent = error.message || "Unable to sign in.";
+  } finally {
+    button.disabled = false;
+    button.textContent = "Sign In";
+  }
+});
+
+$("invoiceForm").addEventListener("submit",async event => {
+  event.preventDefault();
+  if (!currentUser) return;
+  const button = $("saveInvoiceButton");
+  const notice = $("formNotice");
+  const totals = calculateTotals();
+  const issueDate = $("issueDate").value;
+  const dueDate = $("dueDate").value || null;
+  if (dueDate && issueDate && dueDate < issueDate) { notice.textContent = "Due date cannot be before the issue date."; return; }
+  if (!totals.items.length || totals.items.some(item => !item.description || !Number.isFinite(item.quantity) || item.quantity <= 0 || !Number.isFinite(item.unit_price) || item.unit_price < 0)) {
+    notice.textContent = "Please enter a description, positive quantity and valid unit price for every item."; return;
+  }
+  if (!Number.isFinite(totals.taxRate) || totals.taxRate < 0 || totals.taxRate > 100 || !Number.isFinite(totals.discount) || totals.discount < 0) {
+    notice.textContent = "Please enter a valid tax percentage and discount."; return;
+  }
+  if (totals.discount > totals.subtotal + totals.taxAmount || totals.total < 0) {
+    notice.textContent = "Discount cannot be greater than the subtotal plus tax."; return;
+  }
+  const invoice = {
+    invoice_number:$("invoiceNumber").value,
+    client_name:$("clientName").value.trim(),
+    client_email:$("clientEmail").value.trim() || null,
+    client_address:$("clientAddress").value.trim() || null,
+    issue_date:issueDate,
+    due_date:dueDate,
+    currency:$("invoiceCurrency").value,
+    line_items:totals.items,
+    subtotal:totals.subtotal,
+    tax_rate:round2(totals.taxRate),
+    tax_amount:totals.taxAmount,
+    discount:totals.discount,
+    total:totals.total,
+    status:"Draft",
+    notes:$("invoiceNotes").value.trim() || null
+  };
+  button.disabled = true;
+  button.textContent = "Saving...";
+  notice.textContent = "Saving invoice securely...";
+  try {
+    const result = await db.from("invoices").insert([invoice]).select("id").single();
+    if (result.error) throw result.error;
+    notice.textContent = "Invoice " + invoice.invoice_number + " saved successfully.";
+    resetInvoiceForm();
+    await loadInvoices();
+  } catch (error) {
+    notice.textContent = error.message || "Could not save the invoice. Please try again.";
+  } finally {
+    button.disabled = false;
+    button.textContent = "＋ Save Invoice";
+  }
+});
+
+async function loadInvoices() {
+  if (!currentUser) return;
+  $("invoiceList").innerHTML = "<p>Loading invoices...</p>";
+  try {
+    const result = await db.from("invoices").select("*").order("created_at",{ascending:false}).limit(200);
+    if (result.error) throw result.error;
+    invoiceCache = result.data || [];
+    $("invoiceCount").textContent = invoiceCache.length;
+    $("unpaidCount").textContent = invoiceCache.filter(x => x.status === "Draft" || x.status === "Sent").length;
+    $("paidCount").textContent = invoiceCache.filter(x => x.status === "Paid").length;
+    if (!invoiceCache.length) {
+      $("invoiceList").innerHTML = '<div class="empty"><p>No invoices yet. Create your first invoice using the form above.</p></div>';
+      return;
+    }
+    $("invoiceList").innerHTML = invoiceCache.map(inv =>
+      '<article class="invoice-card">' +
+      '<div class="row-heading"><div><h3>' + escapeHTML(inv.invoice_number) + '</h3><p><strong>' + escapeHTML(inv.client_name) + '</strong></p><p>' + escapeHTML(inv.client_email || "No email provided") + '</p></div><span class="badge">' + escapeHTML(inv.status) + '</span></div>' +
+      '<p><strong>Issued:</strong> ' + escapeHTML(dateLabel(inv.issue_date)) + ' &nbsp; <strong>Due:</strong> ' + escapeHTML(dateLabel(inv.due_date)) + '</p>' +
+      '<p><strong>Invoice total:</strong> ' + escapeHTML(money(inv.total,inv.currency)) + '</p>' +
+      '<div class="invoice-actions"><button type="button" class="print-invoice" data-id="' + escapeHTML(inv.id) + '">Print / Save PDF</button><label style="margin:0">Status <select class="invoice-status" data-id="' + escapeHTML(inv.id) + '">' +
+      ["Draft","Sent","Paid","Cancelled"].map(status => '<option value="' + status + '"' + (inv.status === status ? " selected" : "") + '>' + status + '</option>').join("") +
+      '</select></label></div></article>'
+    ).join("");
+  } catch (error) {
+    $("invoiceList").innerHTML = '<div class="empty"><p>Could not load invoices.</p></div>';
+    $("pageNotice").textContent = error.message || "Invoice loading failed.";
+  }
+}
+function printInvoice(id) {
+  const inv = invoiceCache.find(item => item.id === id);
+  if (!inv) return;
+  const win = window.open("", "_blank");
+  if (!win) { $("pageNotice").textContent = "Your browser blocked the print window. Allow pop-ups for this site and try again."; return; }
+  const rows = (inv.line_items || []).map(item =>
+    "<tr><td>" + escapeHTML(item.description) + "</td><td>" + escapeHTML(item.quantity) + "</td><td>" + escapeHTML(money(item.unit_price,inv.currency)) + "</td><td>" + escapeHTML(money(item.line_total,inv.currency)) + "</td></tr>"
+  ).join("");
+  const address = escapeHTML(inv.client_address || "").replace(/\n/g,"<br>");
+  const notes = escapeHTML(inv.notes || "").replace(/\n/g,"<br>");
+  const html = '<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + escapeHTML(inv.invoice_number) + '</title><style>' +
+    'body{font-family:Arial,sans-serif;color:#182333;margin:38px;line-height:1.5}.top{display:flex;justify-content:space-between;gap:20px;border-bottom:3px solid #087cff;padding-bottom:18px}.brand{font-size:23px;font-weight:800;color:#09213c}.blue{color:#087cff}.muted{color:#64748b;font-size:13px}.meta{margin:25px 0;display:flex;justify-content:space-between;gap:20px}.block{margin:16px 0}table{width:100%;border-collapse:collapse;margin-top:20px}th{background:#eaf3fc;text-align:left}td,th{padding:11px;border-bottom:1px solid #d7e0ea;font-size:13px}.totals{width:330px;margin:20px 0 0 auto}.line{display:flex;justify-content:space-between;padding:6px 0}.grand{font-size:19px;font-weight:800;border-top:2px solid #087cff;padding-top:12px}.note{margin-top:28px;padding:15px;background:#f3f7fb;border-radius:7px;white-space:normal}.foot{margin-top:55px;border-top:1px solid #d7e0ea;padding-top:14px;color:#64748b;font-size:12px}@media print{body{margin:15mm}.no-print{display:none}}' +
+    '</style></head><body>' +
+    '<div class="top"><div><div class="brand">✦ ELG-SPIDERS</div><div class="blue">GLOBAL TECHNOLOGIES</div><div class="muted">binelgazwa@gmail.com</div></div><div style="text-align:right"><h1>INVOICE</h1><strong>' + escapeHTML(inv.invoice_number) + '</strong><div class="muted">Status: ' + escapeHTML(inv.status) + '</div></div></div>' +
+    '<div class="meta"><div class="block"><strong>INVOICE TO</strong><div>' + escapeHTML(inv.client_name) + '</div><div>' + escapeHTML(inv.client_email || "") + '</div><div>' + address + '</div></div><div class="block"><div><strong>Issue date:</strong> ' + escapeHTML(dateLabel(inv.issue_date)) + '</div><div><strong>Due date:</strong> ' + escapeHTML(dateLabel(inv.due_date)) + '</div></div></div>' +
+    '<table><thead><tr><th>Description</th><th>Qty</th><th>Unit price</th><th>Amount</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+    '<div class="totals"><div class="line"><span>Subtotal</span><strong>' + escapeHTML(money(inv.subtotal,inv.currency)) + '</strong></div><div class="line"><span>Tax (' + escapeHTML(inv.tax_rate) + '%)</span><strong>' + escapeHTML(money(inv.tax_amount,inv.currency)) + '</strong></div><div class="line"><span>Discount</span><strong>' + escapeHTML(money(inv.discount,inv.currency)) + '</strong></div><div class="line grand"><span>Total</span><strong>' + escapeHTML(money(inv.total,inv.currency)) + '</strong></div></div>' +
+    (notes ? '<div class="note"><strong>Notes / Payment instructions</strong><br>' + notes + '</div>' : '') +
+    '<div class="foot">Thank you for choosing ELG-SPIDERS Global Technologies.</div><div class="no-print" style="margin-top:24px"><button onclick="window.print()">Print / Save as PDF</button></div></body></html>';
+  win.document.open();
+  win.document.write(html);
+  win.document.close();
+  win.focus();
+}
+$("invoiceList").addEventListener("click",event => {
+  const button = event.target.closest(".print-invoice");
+  if (button) printInvoice(button.dataset.id);
+});
+$("invoiceList").addEventListener("change",async event => {
+  const select = event.target.closest(".invoice-status");
+  if (!select || !currentUser) return;
+  const id = select.dataset.id;
+  select.disabled = true;
+  try {
+    const result = await db.from("invoices").update({status:select.value,updated_at:new Date().toISOString()}).eq("id",id);
+    if (result.error) throw result.error;
+    $("pageNotice").textContent = "Invoice status updated.";
+    await loadInvoices();
+  } catch (error) {
+    $("pageNotice").textContent = error.message || "Could not update invoice status.";
+    await loadInvoices();
+  }
+});
+$("reloadButton").addEventListener("click",loadInvoices);
+$("reloadListButton").addEventListener("click",loadInvoices);
+$("signOutButton").addEventListener("click",async()=>{await db.auth.signOut();setLogin("You have signed out.");});
+async function initialise() {
+  try {
+    const result = await db.auth.getSession();
+    if (result.error || !result.data.session) { setLogin("Sign in to continue. Your existing admin session may already be active on the Admin Dashboard."); return; }
+    if (await requireAdmin(result.data.session.user)) setApp(result.data.session.user);
+  } catch (_) { setLogin("Could not restore your session. Please sign in again."); }
+}
+initialise();
+</script>
+</body>
+</html>

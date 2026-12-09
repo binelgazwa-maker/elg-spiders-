@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#05080e">
+<title>Admin Portal | ELG-SPIDERS Global Technologies</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#05080e;--panel:#101e30;--panel2:#0a1523;--blue:#087cff;--light:#49bdff;--text:#e4edf8;--muted:#9aacc2;--line:#234363}
+*{box-sizing:border-box;margin:0;padding:0}body{min-height:100vh;background:radial-gradient(circle at 85% 0%,#0b2340 0,transparent 34%),var(--bg);color:var(--text);font-family:Inter,"Segoe UI",Arial,sans-serif;line-height:1.55}button,input,select,textarea{font:inherit}
+header{padding:18px clamp(16px,4vw,42px);background:rgba(7,15,26,.96);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:15px;position:sticky;top:0;z-index:10}.brand{font-size:20px;font-weight:850}.brand span{color:var(--light)}header small{display:block;margin-top:2px;color:var(--light);font-size:9px;letter-spacing:3px}
+.container{width:min(1160px,94%);margin:28px auto 60px}.panel{background:linear-gradient(145deg,#101f32,#0a1421);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:18px;box-shadow:0 12px 34px #0003}h1,h2,h3{line-height:1.25}h1{font-size:clamp(25px,4vw,34px);margin-bottom:8px}h2{font-size:22px;margin-bottom:12px}h3{font-size:17px;margin-bottom:8px;color:var(--light)}p,.muted{color:var(--muted)}.eyebrow{color:var(--light);font-size:10px;font-weight:800;letter-spacing:2.4px}
+button{border:0;border-radius:8px;padding:11px 16px;background:linear-gradient(135deg,var(--blue),#0754ad);color:white;font-weight:750;cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}.secondary{background:#1b3855;border:1px solid #315779}
+label{display:block;font-size:12px;font-weight:750;margin:12px 0 6px;color:#d9e7f7}input,select,textarea{display:block;width:100%;padding:11px 12px;color:white;background:#050b14;border:1px solid #294361;border-radius:8px;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--light);box-shadow:0 0 0 3px #49bdff1a}textarea{resize:vertical;min-height:105px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.form-full{grid-column:1/-1}#loginPanel{max-width:440px;margin:65px auto}#dashboard{display:none}.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;flex-wrap:wrap}#adminEmail{font-size:12px;margin-top:7px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.tabs button{background:#10253b;border:1px solid #294a6c;color:#cfe3f9}.tabs button.active{background:var(--blue);border-color:var(--blue);color:#fff}.view{display:none}.view.active{display:block}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:18px 0}.stat{padding:17px;background:#091522;border:1px solid var(--line);border-radius:11px}.stat strong{display:block;font-size:28px;color:var(--light)}.stat span{font-size:11px;color:var(--muted)}
+.row-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}.enquiry,.project{padding:17px;background:var(--panel2);border:1px solid #294361;border-radius:11px;margin:12px 0;overflow-wrap:anywhere}.enquiry p,.project p{font-size:13px;margin:6px 0}.message{margin:12px 0;padding:12px;background:#101e30;border-radius:7px;white-space:pre-wrap;font-size:13px}.enquiry select{max-width:220px;margin-top:6px}
+.project-tools{display:grid;grid-template-columns:1fr 120px auto;gap:9px;align-items:end;margin-top:14px}.project-tools label{margin-top:0}.project-tools input,.project-tools select{margin-top:6px}.project-meta{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.badge{display:inline-block;padding:4px 9px;border-radius:30px;background:#102b45;color:#bfe7ff;border:1px solid #285e89;font-size:10px;font-weight:750}.notice{margin-top:12px;color:var(--light);font-size:13px;overflow-wrap:anywhere}.helper{font-size:11px;margin-top:7px}.actions{display:flex;gap:9px;flex-wrap:wrap}.empty{padding:22px;text-align:center;border:1px dashed #315779;border-radius:10px}footer{text-align:center;color:#71869e;font-size:11px;padding:18px}
+.action-link{display:inline-block;padding:11px 14px;border-radius:8px;color:#fff;background:#1b3855;border:1px solid #315779;font-size:12px;font-weight:750;text-decoration:none}.action-link:hover{background:#087cff;border-color:#087cff}
+@media(max-width:650px){header{align-items:flex-start}.container{width:94%;margin-top:18px}.panel{padding:17px}.stats{grid-template-columns:1fr 1fr}.form-grid{grid-template-columns:1fr}.form-full{grid-column:auto}.project-tools{grid-template-columns:1fr 1fr}.project-tools button{grid-column:1/-1}.brand{font-size:17px}}
+</style>
+</head>
+<body>
+<header>
+  <div><div class="brand">✦ ELG-SPIDERS <span>ADMIN</span></div><small>GLOBAL TECHNOLOGIES</small></div>
+  <button id="logoutButton" class="secondary" hidden>Sign Out</button>
+</header>
+<main class="container">
+  <section id="loginPanel" class="panel">
+    <span class="eyebrow">SECURE ADMINISTRATION</span><h1>Administrator Login</h1><p>Sign in to manage enquiries and customer projects.</p>
+    <form id="loginForm">
+      <label for="email">Admin email</label><input id="email" type="email" autocomplete="username" required>
+      <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+      <button id="loginButton" type="submit" style="width:100%;margin-top:15px">Sign In</button>
+    </form><p id="loginNotice" class="notice" role="status"></p>
+  </section>
+  <section id="dashboard">
+    <div class="panel">
+      <div class="topbar">
+        <div><span class="eyebrow">BUSINESS CONTROL CENTRE</span><h1>Admin Dashboard</h1><p>Manage customer enquiries and project delivery.</p><p id="adminEmail"></p></div>
+        <div class="actions">
+          <a href="analytics.html" class="action-link">📊 Business Intelligence</a>
+          <a href="support.html" class="action-link">🛟 Support Center</a>
+          <a href="invoices.html" class="action-link">🧾 Invoices</a>
+          <button id="refreshButton" class="secondary">↻ Refresh</button>
+        </div>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Dashboard sections"><button type="button" class="active" data-tab="enquiries" aria-selected="true">Customer Enquiries</button><button type="button" data-tab="projects" aria-selected="false">Project Management</button></div>
+      <p id="notice" class="notice" role="status"></p>
+    </div>
+    <section id="enquiriesView" class="view active">
+      <div class="stats"><div class="stat"><strong id="totalCount">0</strong><span>Total Enquiries</span></div><div class="stat"><strong id="newCount">0</strong><span>New Enquiries</span></div><div class="stat"><strong id="completedEnquiryCount">0</strong><span>Completed Enquiries</span></div></div>
+      <div class="panel"><div class="row-heading"><div><span class="eyebrow">INBOX</span><h2>Customer Enquiries</h2></div></div><div id="enquiriesList"><p>Loading enquiries...</p></div></div>
+    </section>
+    <section id="projectsView" class="view">
+      <div class="stats"><div class="stat"><strong id="projectTotalCount">0</strong><span>Total Projects</span></div><div class="stat"><strong id="projectActiveCount">0</strong><span>Active Projects</span></div><div class="stat"><strong id="projectCompletedCount">0</strong><span>Completed Projects</span></div></div>
+      <div class="panel">
+        <span class="eyebrow">NEW WORKSPACE</span><h2>Create a Customer Project</h2><p class="helper">Add a project after agreeing the scope with a customer. Only administrators can access these records.</p>
+        <form id="projectForm">
+          <div class="form-grid">
+            <div><label for="projectName">Project name *</label><input id="projectName" minlength="3" maxlength="120" placeholder="Example: Business website" required></div>
+            <div><label for="clientName">Client name *</label><input id="clientName" minlength="2" maxlength="100" required></div>
+            <div><label for="clientEmail">Client email</label><input id="clientEmail" type="email" maxlength="254" placeholder="Optional"></div>
+            <div><label for="projectService">Service *</label><select id="projectService" required><option value="">Select a service</option><option>Website Development</option><option>App Development</option><option>Graphic Design</option><option>Branding</option><option>AI Creative Services</option><option>Digital Products</option><option>Other</option></select></div>
+            <div><label for="projectStart">Start date</label><input id="projectStart" type="date"></div>
+            <div><label for="projectDue">Target completion date</label><input id="projectDue" type="date"></div>
+            <div class="form-full"><label for="projectDescription">Project description *</label><textarea id="projectDescription" minlength="10" maxlength="3000" placeholder="Describe the agreed work, deliverables and important notes..." required></textarea></div>
+          </div>
+          <div class="actions" style="margin-top:15px"><button type="submit" id="createProjectButton">＋ Create Project</button></div><p id="projectFormNotice" class="notice" role="status"></p>
+        </form>
+      </div>
+      <div class="panel"><div class="row-heading"><div><span class="eyebrow">DELIVERY TRACKER</span><h2>Customer Projects</h2></div><button type="button" id="reloadProjectsButton" class="secondary">Reload Projects</button></div><div id="projectsList"><p>Loading projects...</p></div></div>
+    </section>
+  </section>
+</main>
+<footer>© <span id="year"></span> ELG-SPIDERS Global Technologies • Private administration area</footer>
+<script>
+"use strict";
+const SUPABASE_URL="https://njatlyndlgeqaxcfdyjt.supabase.co";
+const SUPABASE_KEY="sb_publishable_g86X2hlj8POilV_bkrKamg_ayct2k6c";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+let currentUser=null;
+$('year').textContent=new Date().getFullYear();
+function escapeHTML(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));}
+function showLogin(message=''){currentUser=null;$('loginPanel').style.display='block';$('dashboard').style.display='none';$('logoutButton').hidden=true;$('loginNotice').textContent=message;}
+function showDashboard(user){currentUser=user;$('loginPanel').style.display='none';$('dashboard').style.display='block';$('logoutButton').hidden=false;$('adminEmail').textContent='Signed in as: '+user.email;loadEnquiries();loadProjects();}
+async function checkAdmin(user){if(!user||user.app_metadata?.role!=='admin'){await db.auth.signOut();showLogin('Access denied. This account does not have administrator permission. Sign in again after the admin role has been refreshed.');return false;}return true;}
+function setTab(tab){document.querySelectorAll('[data-tab]').forEach(b=>{const active=b.dataset.tab===tab;b.classList.toggle('active',active);b.setAttribute('aria-selected',String(active));});$('enquiriesView').classList.toggle('active',tab==='enquiries');$('projectsView').classList.toggle('active',tab==='projects');$('notice').textContent='';}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('loginButton');btn.disabled=true;btn.textContent='Signing in...';$('loginNotice').textContent='';try{const{data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;if(await checkAdmin(data.user))showDashboard(data.user);}catch(err){$('loginNotice').textContent=err.message||'Unable to sign in.';}finally{btn.disabled=false;btn.textContent='Sign In';}});
+async function loadEnquiries(){if(!currentUser)return;$('enquiriesList').innerHTML='<p>Loading enquiries...</p>';try{const{data,error}=await db.from('customer_enquiries').select('*').order('created_at',{ascending:false}).limit(250);if(error)throw error;const items=data||[];$('totalCount').textContent=items.length;$('newCount').textContent=items.filter(x=>x.status==='New').length;$('completedEnquiryCount').textContent=items.filter(x=>x.status==='Completed').length;if(!items.length){$('enquiriesList').innerHTML='<div class="empty"><p>No customer enquiries yet.</p></div>';return;}$('enquiriesList').innerHTML=items.map(x=>`<article class="enquiry"><h3>${escapeHTML(x.customer_name)}</h3><p><strong>Email:</strong> ${escapeHTML(x.customer_email)}</p><p><strong>Service:</strong> ${escapeHTML(x.requested_service)}</p><p><strong>Received:</strong> ${escapeHTML(new Date(x.created_at).toLocaleString())}</p><div class="message">${escapeHTML(x.message)}</div><label for="enquiry-${escapeHTML(x.id)}">Enquiry status</label><select id="enquiry-${escapeHTML(x.id)}" class="enquiry-status" data-id="${escapeHTML(x.id)}"><option value="New" ${x.status==='New'?'selected':''}>New</option><option value="In Progress" ${x.status==='In Progress'?'selected':''}>In Progress</option><option value="Completed" ${x.status==='Completed'?'selected':''}>Completed</option></select></article>`).join('');}catch(err){$('enquiriesList').innerHTML='<div class="empty"><p>Could not load enquiries.</p></div>';$('notice').textContent=err.message||'Enquiry loading failed.';}}
+$('enquiriesList').addEventListener('change',async e=>{if(!e.target.classList.contains('enquiry-status'))return;const id=e.target.dataset.id,status=e.target.value;e.target.disabled=true;try{const{error}=await db.from('customer_enquiries').update({status}).eq('id',id);if(error)throw error;$('notice').textContent='Enquiry status updated.';await loadEnquiries();}catch(err){$('notice').textContent=err.message||'Could not update enquiry.';await loadEnquiries();}});
+function formatDate(value){if(!value)return'Not set';const d=new Date(value+(String(value).length===10?'T00:00:00':''));return Number.isNaN(d.getTime())?'Not set':d.toLocaleDateString();}
+async function loadProjects(){if(!currentUser)return;$('projectsList').innerHTML='<p>Loading projects...</p>';try{const{data,error}=await db.from('client_projects').select('*').order('created_at',{ascending:false}).limit(250);if(error)throw error;const items=data||[];$('projectTotalCount').textContent=items.length;$('projectActiveCount').textContent=items.filter(x=>x.status==='In Progress').length;$('projectCompletedCount').textContent=items.filter(x=>x.status==='Completed').length;if(!items.length){$('projectsList').innerHTML='<div class="empty"><p>No projects added yet. Use the form above to create the first project.</p></div>';return;}$('projectsList').innerHTML=items.map(p=>`<article class="project"><div class="row-heading"><div><h3>${escapeHTML(p.project_name)}</h3><p><strong>Client:</strong> ${escapeHTML(p.client_name)}</p></div><span class="badge">${escapeHTML(p.service)}</span></div><div class="project-meta"><span class="badge">Start: ${escapeHTML(formatDate(p.start_date))}</span><span class="badge">Due: ${escapeHTML(formatDate(p.due_date))}</span><span class="badge">Created: ${escapeHTML(formatDate(p.created_at))}</span></div>${p.client_email?'<p><strong>Client email:</strong> '+escapeHTML(p.client_email)+'</p>':''}<div class="message">${escapeHTML(p.description)}</div><div class="project-tools"><div><label for="status-${escapeHTML(p.id)}">Project status</label><select id="status-${escapeHTML(p.id)}" class="project-status" data-id="${escapeHTML(p.id)}"><option value="Planning" ${p.status==='Planning'?'selected':''}>Planning</option><option value="In Progress" ${p.status==='In Progress'?'selected':''}>In Progress</option><option value="On Hold" ${p.status==='On Hold'?'selected':''}>On Hold</option><option value="Completed" ${p.status==='Completed'?'selected':''}>Completed</option></select></div><div><label for="progress-${escapeHTML(p.id)}">Progress %</label><input id="progress-${escapeHTML(p.id)}" class="project-progress" data-id="${escapeHTML(p.id)}" type="number" min="0" max="100" step="1" value="${Number(p.progress)}"></div><button type="button" class="save-project" data-id="${escapeHTML(p.id)}">Save Update</button></div></article>`).join('');}catch(err){$('projectsList').innerHTML='<div class="empty"><p>Could not load projects.</p></div>';$('notice').textContent=err.message||'Project loading failed.';}}
+$('projectForm').addEventListener('submit',async e=>{e.preventDefault();if(!currentUser)return;const btn=$('createProjectButton'),msg=$('projectFormNotice'),start=$('projectStart').value||null,due=$('projectDue').value||null;if(start&&due&&due<start){msg.textContent='The target completion date cannot be before the start date.';return;}const project={project_name:$('projectName').value.trim(),client_name:$('clientName').value.trim(),client_email:$('clientEmail').value.trim()||null,service:$('projectService').value,description:$('projectDescription').value.trim(),start_date:start,due_date:due,status:'Planning',progress:0};btn.disabled=true;btn.textContent='Creating...';msg.textContent='';try{const{error}=await db.from('client_projects').insert([project]);if(error)throw error;$('projectForm').reset();msg.textContent='Project created successfully.';await loadProjects();}catch(err){msg.textContent=err.message||'Project could not be created.';}finally{btn.disabled=false;btn.textContent='＋ Create Project';}});
+$('projectsList').addEventListener('click',async e=>{const btn=e.target.closest('.save-project');if(!btn)return;const id=btn.dataset.id;const statusField=$('status-'+CSS.escape(id)),progressField=$('progress-'+CSS.escape(id));let status=statusField.value,progress=Number(progressField.value);if(!Number.isInteger(progress)||progress<0||progress>100){$('notice').textContent='Progress must be a whole number from 0 to 100.';return;}if(status==='Completed')progress=100;if(progress===100)status='Completed';btn.disabled=true;btn.textContent='Saving...';try{const{error}=await db.from('client_projects').update({status,progress,updated_at:new Date().toISOString()}).eq('id',id);if(error)throw error;$('notice').textContent='Project progress updated successfully.';await loadProjects();}catch(err){$('notice').textContent=err.message||'Project update failed.';}finally{btn.disabled=false;btn.textContent='Save Update';}});
+$('refreshButton').addEventListener('click',async()=>{await Promise.all([loadEnquiries(),loadProjects()]);$('notice').textContent='Dashboard refreshed.';});$('reloadProjectsButton').addEventListener('click',loadProjects);
+$('logoutButton').addEventListener('click',async()=>{await db.auth.signOut();showLogin('You have signed out.');});
+async function initialise(){try{const{data,error}=await db.auth.getSession();if(error||!data.session){showLogin();return;}if(await checkAdmin(data.session.user))showDashboard(data.session.user);}catch(err){showLogin('Could not restore your session. Please sign in again.');}}
+initialise();
+</script>
+</body>
+</html>

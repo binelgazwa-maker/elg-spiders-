@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#05080e">
+<meta name="description" content="Secure ELG-SPIDERS customer portal for viewing project progress and invoices.">
+<title>Client Portal | ELG-SPIDERS</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#05080e;--panel:#101e30;--panel2:#0a1523;--blue:#087cff;--light:#49bdff;--text:#e4edf8;--muted:#9aacc2;--line:#234363;--green:#38d99a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:radial-gradient(circle at 85% 0%,#0b2340 0,transparent 34%),var(--bg);color:var(--text);font-family:Inter,"Segoe UI",Arial,sans-serif;line-height:1.55}
+button,input{font:inherit}a{color:inherit;text-decoration:none}
+header{padding:16px clamp(16px,4vw,42px);background:rgba(7,15,26,.96);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:14px;position:sticky;top:0;z-index:10}
+.brand{font-size:20px;font-weight:850}.brand span{color:var(--light)}header small{display:block;margin-top:2px;color:var(--light);font-size:9px;letter-spacing:3px}
+.container{width:min(1000px,94%);margin:28px auto 55px}
+.panel{background:linear-gradient(145deg,#101f32,#0a1421);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:18px;box-shadow:0 12px 34px #0003}
+.eyebrow{color:var(--light);font-size:10px;font-weight:800;letter-spacing:2.4px}
+h1,h2,h3{line-height:1.25}h1{font-size:clamp(26px,4vw,36px);margin:7px 0}h2{font-size:21px;margin-bottom:12px}h3{font-size:17px;color:var(--light);margin-bottom:5px}
+p,.muted{color:var(--muted)}
+button,.button{display:inline-block;border:0;border-radius:8px;padding:11px 15px;background:linear-gradient(135deg,var(--blue),#0754ad);color:white;font-weight:750;cursor:pointer;text-align:center}
+.secondary{background:#1b3855;border:1px solid #315779}button:disabled{opacity:.55;cursor:not-allowed}
+label{display:block;font-size:12px;font-weight:750;margin:12px 0 6px;color:#d9e7f7}
+input{display:block;width:100%;padding:11px 12px;color:white;background:#050b14;border:1px solid #294361;border-radius:8px;outline:none}
+input:focus{border-color:var(--light);box-shadow:0 0 0 3px #49bdff1a}
+.auth-wrap{max-width:460px;margin:40px auto}
+.tabs{display:flex;gap:8px;margin:18px 0}.tabs button{flex:1;background:#10253b;border:1px solid #294a6c;color:#cfe3f9}.tabs button.active{background:var(--blue);color:#fff}
+.notice{margin-top:12px;color:var(--light);font-size:13px;overflow-wrap:anywhere}.helper{font-size:12px;margin-top:9px}
+.idbox{margin-top:16px;padding:14px;background:#071321;border:1px dashed #3978a8;border-radius:10px}
+.idbox code{display:block;margin-top:7px;color:#8bd4ff;font-size:12px;overflow-wrap:anywhere;user-select:all}
+.topbar,.row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.account{display:flex;gap:10px;align-items:center}
+.badge,.invoice-status{display:inline-block;padding:4px 9px;border-radius:30px;background:#102b45;color:#bfe7ff;border:1px solid #285e89;font-size:10px;font-weight:750}
+.invoice-status.paid{color:#9af0cb;border-color:#236b54;background:#0b2a23}
+.progress{height:9px;background:#1a3048;border-radius:20px;overflow:hidden;margin:12px 0 5px}.progress span{display:block;height:100%;background:linear-gradient(90deg,#087cff,#49bdff);border-radius:20px}
+.project,.invoice-card{padding:17px;background:var(--panel2);border:1px solid #294361;border-radius:11px;margin:12px 0;overflow-wrap:anywhere}
+.project p,.invoice-card p{font-size:13px;margin:5px 0}
+.invoice-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.invoice-details{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.invoice-details summary{cursor:pointer;color:var(--light);font-size:12px;font-weight:750}
+.invoice-table{width:100%;border-collapse:collapse;margin-top:10px;min-width:0}
+.invoice-table th,.invoice-table td{text-align:left;padding:8px 6px;border-bottom:1px solid rgba(93,163,225,.16);font-size:11px}
+.invoice-table th{color:var(--light)}
+.invoice-table td:last-child,.invoice-table th:last-child{text-align:right}
+.invoice-total{display:flex;justify-content:space-between;gap:12px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-weight:850}
+.empty{padding:22px;text-align:center;border:1px dashed #315779;border-radius:10px}
+.hidden{display:none!important}
+footer{text-align:center;color:#71869e;font-size:11px;padding:18px}
+@media(max-width:600px){header{align-items:flex-start}.brand{font-size:16px}.container{margin-top:17px}.panel{padding:16px}.auth-wrap{margin:24px auto}}
+</style>
+</head>
+<body>
+<header>
+  <a href="index.html"><div class="brand">✦ ELG-SPIDERS <span>CLIENT PORTAL</span></div><small>GLOBAL TECHNOLOGIES</small></a>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <a class="button secondary" href="support.html">🛟 Support Center</a>
+    <a class="button secondary" href="index.html">← Main Website</a>
+  </div>
+</header>
+
+<main class="container">
+  <section id="authPanel" class="panel auth-wrap">
+    <span class="eyebrow">CUSTOMER WORKSPACE</span>
+    <h1>Welcome to your project portal</h1>
+    <p>Register or sign in to securely view your project progress and invoices issued to your account.</p>
+    <div class="tabs">
+      <button type="button" id="showLogin" class="active">Sign In</button>
+      <button type="button" id="showRegister">Create Account</button>
+    </div>
+    <form id="authForm">
+      <label for="email">Email address</label>
+      <input id="email" type="email" autocomplete="email" required>
+      <label for="password">Password</label>
+      <input id="password" type="password" minlength="8" autocomplete="current-password" required>
+      <button id="authButton" type="submit" style="width:100%;margin-top:16px">Sign In</button>
+    </form>
+    <p id="authNotice" class="notice" role="status"></p>
+    <p class="helper">A project appears after an ELG-SPIDERS administrator links it to your account. Issued invoices are matched securely to the email address you use to sign in.</p>
+  </section>
+
+  <section id="portal" class="hidden">
+    <div class="panel topbar">
+      <div>
+        <span class="eyebrow">YOUR PROJECT SPACE</span>
+        <h1>Client Dashboard</h1>
+        <p id="signedInEmail"></p>
+      </div>
+      <button id="signOut" class="secondary" type="button">Sign Out</button>
+    </div>
+
+    <div class="panel">
+      <h2>Your secure account reference</h2>
+      <p>Share this account ID with your ELG-SPIDERS project contact so they can connect your project to your portal. Verify your identity with them separately before project access is assigned.</p>
+      <div class="idbox">
+        <strong>Client account ID</strong>
+        <code id="accountId"></code>
+        <button id="copyId" type="button" style="margin-top:10px">Copy account ID</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="row">
+        <div><span class="eyebrow">PROJECT TRACKING</span><h2>Your projects</h2></div>
+        <button id="refreshProjects" class="secondary" type="button">↻ Refresh</button>
+      </div>
+      <div id="projectsList"><p>Loading your projects...</p></div>
+      <p id="projectNotice" class="notice" role="status"></p>
+    </div>
+
+    <div class="panel">
+      <div class="row">
+        <div><span class="eyebrow">BILLING & DOCUMENTS</span><h2>Your invoices</h2></div>
+        <button id="refreshInvoices" class="secondary" type="button">↻ Refresh invoices</button>
+      </div>
+      <p class="helper">Only invoices addressed to the email on this signed-in account are shown. Draft and cancelled invoices remain private to the administrator.</p>
+      <div id="invoicesList"><p>Loading your invoices...</p></div>
+      <p id="invoiceNotice" class="notice" role="status"></p>
+    </div>
+  </section>
+</main>
+
+<footer>© <span id="year"></span> ELG-SPIDERS Global Technologies</footer>
+
+<script>
+"use strict";
+
+const SUPABASE_URL="https://njatlyndlgeqaxcfdyjt.supabase.co";
+const SUPABASE_KEY="sb_publishable_g86X2hlj8POilV_bkrKamg_ayct2k6c";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+
+let mode="login";
+let currentUser=null;
+let clientInvoiceCache=[];
+
+$("year").textContent=new Date().getFullYear();
+
+function escapeHTML(value){
+  return String(value??"").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+  }[c]));
+}
+
+function dateLabel(value){
+  if(!value)return "Not set";
+  const d=new Date(value+(String(value).length===10?"T00:00:00":""));
+  return Number.isNaN(d.getTime())?"Not set":d.toLocaleDateString();
+}
+
+function invoiceMoney(amount,currency){
+  const value=Number(amount)||0;
+  try{
+    return new Intl.NumberFormat(undefined,{
+      style:"currency",
+      currency:currency||"NGN"
+    }).format(value);
+  }catch(_){
+    return (currency||"NGN")+" "+value.toFixed(2);
+  }
+}
+
+function switchMode(next){
+  mode=next;
+  $("showLogin").classList.toggle("active",mode==="login");
+  $("showRegister").classList.toggle("active",mode==="register");
+  $("authButton").textContent=mode==="login"?"Sign In":"Create Account";
+  $("password").autocomplete=mode==="login"?"current-password":"new-password";
+  $("authNotice").textContent="";
+}
+
+$("showLogin").addEventListener("click",()=>switchMode("login"));
+$("showRegister").addEventListener("click",()=>switchMode("register"));
+
+function showSignedIn(user){
+  currentUser=user;
+  $("authPanel").classList.add("hidden");
+  $("portal").classList.remove("hidden");
+  $("signedInEmail").textContent="Signed in as "+(user.email||"customer");
+  $("accountId").textContent=user.id;
+  loadProjects();
+  loadInvoices();
+}
+
+function showSignedOut(message=""){
+  currentUser=null;
+  clientInvoiceCache=[];
+  $("portal").classList.add("hidden");
+  $("authPanel").classList.remove("hidden");
+  $("authNotice").textContent=message;
+}
+
+$("authForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const button=$("authButton");
+  button.disabled=true;
+  button.textContent=mode==="login"?"Signing in...":"Creating account...";
+  $("authNotice").textContent="";
+  try{
+    if(mode==="register"){
+      const {data,error}=await db.auth.signUp({
+        email:$("email").value.trim(),
+        password:$("password").value,
+        options:{emailRedirectTo:location.href.split("#")[0]}
+      });
+      if(error)throw error;
+      if(data.session&&data.user){
+        showSignedIn(data.user);
+      }else{
+        $("authNotice").textContent="Account created. Check your email for the confirmation link, then return here and sign in.";
+        switchMode("login");
+      }
+    }else{
+      const {data,error}=await db.auth.signInWithPassword({
+        email:$("email").value.trim(),
+        password:$("password").value
+      });
+      if(error)throw error;
+      showSignedIn(data.user);
+    }
+  }catch(error){
+    $("authNotice").textContent=error.message||"Authentication failed.";
+  }finally{
+    button.disabled=false;
+    button.textContent=mode==="login"?"Sign In":"Create Account";
+  }
+});
+
+async function loadProjects(){
+  if(!currentUser)return;
+  $("projectsList").innerHTML="<p>Loading your projects...</p>";
+  $("projectNotice").textContent="";
+  try{
+    const {data,error}=await db.from("client_projects")
+      .select("id,project_name,service,description,status,progress,start_date,due_date,created_at,updated_at")
+      .eq("client_user_id",currentUser.id)
+      .order("created_at",{ascending:false});
+    if(error)throw error;
+    const items=data||[];
+    if(!items.length){
+      $("projectsList").innerHTML='<div class="empty"><p>No projects have been linked to this account yet.</p><p class="helper">Your project will appear here after the ELG-SPIDERS team connects it to your account.</p></div>';
+      return;
+    }
+    $("projectsList").innerHTML=items.map(project=>{
+      const progress=Math.max(0,Math.min(100,Number(project.progress)||0));
+      return '<article class="project">'+
+        '<div class="row"><div><h3>'+escapeHTML(project.project_name)+'</h3><p>'+escapeHTML(project.service)+'</p></div><span class="badge">'+escapeHTML(project.status)+'</span></div>'+
+        '<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+progress+'"><span style="width:'+progress+'%"></span></div>'+
+        '<p><strong>'+progress+'% complete</strong></p>'+
+        '<p><strong>Start:</strong> '+escapeHTML(dateLabel(project.start_date))+' &nbsp; <strong>Target:</strong> '+escapeHTML(dateLabel(project.due_date))+'</p>'+
+        '<p>'+escapeHTML(project.description)+'</p>'+
+        '<p class="helper">Last updated: '+escapeHTML(dateLabel(project.updated_at||project.created_at))+'</p>'+
+      '</article>';
+    }).join("");
+  }catch(error){
+    $("projectsList").innerHTML='<div class="empty"><p>We could not load your projects. Please try again.</p></div>';
+    $("projectNotice").textContent=error.message||"Project loading failed.";
+  }
+}
+
+async function loadInvoices(){
+  if(!currentUser)return;
+  $("invoicesList").innerHTML="<p>Loading your invoices...</p>";
+  $("invoiceNotice").textContent="";
+  try{
+    // Row Level Security limits these results to Sent/Paid invoices addressed to this user's email.
+    const {data,error}=await db.from("invoices")
+      .select("id,invoice_number,client_name,client_email,client_address,issue_date,due_date,currency,line_items,subtotal,tax_rate,tax_amount,discount,total,status,created_at")
+      .in("status",["Sent","Paid"])
+      .order("issue_date",{ascending:false})
+      .limit(100);
+    if(error)throw error;
+
+    clientInvoiceCache=data||[];
+    if(!clientInvoiceCache.length){
+      $("invoicesList").innerHTML='<div class="empty"><p>No issued invoices are available for this account yet.</p><p class="helper">Invoices appear here after the administrator marks them Sent or Paid and uses the email address on this account.</p></div>';
+      return;
+    }
+
+    $("invoicesList").innerHTML=clientInvoiceCache.map(invoice=>{
+      const rows=Array.isArray(invoice.line_items)?invoice.line_items:[];
+      const lineRows=rows.map(item=>
+        "<tr><td>"+escapeHTML(item.description||"Service")+"</td>"+
+        "<td>"+escapeHTML(item.quantity??"")+"</td>"+
+        "<td>"+escapeHTML(invoiceMoney(item.unit_price,invoice.currency))+"</td>"+
+        "<td>"+escapeHTML(invoiceMoney(item.line_total,invoice.currency))+"</td></tr>"
+      ).join("");
+
+      return '<article class="invoice-card">'+
+        '<div class="row"><div><h3>'+escapeHTML(invoice.invoice_number)+'</h3><p><strong>'+escapeHTML(invoice.client_name)+'</strong></p></div>'+
+        '<span class="invoice-status '+(invoice.status==="Paid"?"paid":"")+'">'+escapeHTML(invoice.status)+'</span></div>'+
+        '<p><strong>Issued:</strong> '+escapeHTML(dateLabel(invoice.issue_date))+' &nbsp; <strong>Due:</strong> '+escapeHTML(dateLabel(invoice.due_date))+'</p>'+
+        '<p><strong>Invoice total:</strong> '+escapeHTML(invoiceMoney(invoice.total,invoice.currency))+'</p>'+
+        '<details class="invoice-details"><summary>View invoice breakdown</summary>'+
+          '<div style="overflow-x:auto"><table class="invoice-table"><thead><tr><th>Item</th><th>Qty</th><th>Unit price</th><th>Amount</th></tr></thead><tbody>'+lineRows+'</tbody></table></div>'+
+          '<p style="margin-top:10px">Subtotal: '+escapeHTML(invoiceMoney(invoice.subtotal,invoice.currency))+'</p>'+
+          '<p>Tax ('+escapeHTML(invoice.tax_rate)+'%): '+escapeHTML(invoiceMoney(invoice.tax_amount,invoice.currency))+'</p>'+
+          '<p>Discount: '+escapeHTML(invoiceMoney(invoice.discount,invoice.currency))+'</p>'+
+          '<div class="invoice-total"><span>Total</span><span>'+escapeHTML(invoiceMoney(invoice.total,invoice.currency))+'</span></div>'+
+        '</details>'+
+        '<div class="invoice-actions"><button type="button" class="print-client-invoice" data-id="'+escapeHTML(invoice.id)+'">Print / Save PDF</button></div>'+
+      '</article>';
+    }).join("");
+  }catch(error){
+    $("invoicesList").innerHTML='<div class="empty"><p>We could not load your invoices. Please try again.</p></div>';
+    $("invoiceNotice").textContent=error.message||"Invoice loading failed.";
+  }
+}
+
+function printClientInvoice(id){
+  const invoice=clientInvoiceCache.find(item=>item.id===id);
+  if(!invoice)return;
+
+  const win=window.open("","_blank");
+  if(!win){
+    $("invoiceNotice").textContent="Allow pop-ups for this site to print the invoice.";
+    return;
+  }
+
+  const rows=(Array.isArray(invoice.line_items)?invoice.line_items:[]).map(item=>
+    "<tr><td>"+escapeHTML(item.description||"Service")+"</td>"+
+    "<td>"+escapeHTML(item.quantity??"")+"</td>"+
+    "<td>"+escapeHTML(invoiceMoney(item.unit_price,invoice.currency))+"</td>"+
+    "<td>"+escapeHTML(invoiceMoney(item.line_total,invoice.currency))+"</td></tr>"
+  ).join("");
+
+  const documentHTML='<!doctype html><html><head><meta charset="utf-8"><title>'+escapeHTML(invoice.invoice_number)+'</title>'+
+    '<style>body{font-family:Arial,sans-serif;color:#172333;margin:36px;line-height:1.5}h1{color:#0754ad;margin-bottom:2px}.muted{color:#65758b}table{width:100%;border-collapse:collapse;margin-top:22px}th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left;font-size:13px}th{background:#f1f5f9}.totals{width:300px;max-width:100%;margin:22px 0 0 auto}.totals p{display:flex;justify-content:space-between;margin:7px 0}.grand{font-size:19px;font-weight:bold;border-top:2px solid #172333;padding-top:10px}.foot{margin-top:40px;color:#65758b;font-size:11px}</style>'+
+    '</head><body><h1>ELG-SPIDERS</h1><p class="muted">GLOBAL TECHNOLOGIES</p>'+
+    '<h2>INVOICE '+escapeHTML(invoice.invoice_number)+'</h2>'+
+    '<p><strong>Bill to:</strong> '+escapeHTML(invoice.client_name)+'</p>'+
+    '<p>'+escapeHTML(invoice.client_email||"")+'</p><p>'+escapeHTML(invoice.client_address||"")+'</p>'+
+    '<p><strong>Issue date:</strong> '+escapeHTML(dateLabel(invoice.issue_date))+' &nbsp; <strong>Due date:</strong> '+escapeHTML(dateLabel(invoice.due_date))+'</p>'+
+    '<table><thead><tr><th>Description</th><th>Qty</th><th>Unit price</th><th>Amount</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+    '<div class="totals"><p><span>Subtotal</span><strong>'+escapeHTML(invoiceMoney(invoice.subtotal,invoice.currency))+'</strong></p>'+
+    '<p><span>Tax ('+escapeHTML(invoice.tax_rate)+'%)</span><strong>'+escapeHTML(invoiceMoney(invoice.tax_amount,invoice.currency))+'</strong></p>'+
+    '<p><span>Discount</span><strong>'+escapeHTML(invoiceMoney(invoice.discount,invoice.currency))+'</strong></p>'+
+    '<p class="grand"><span>Total</span><strong>'+escapeHTML(invoiceMoney(invoice.total,invoice.currency))+'</strong></p></div>'+
+    '<p><strong>Status:</strong> '+escapeHTML(invoice.status)+'</p>'+
+    '<p class="foot">Thank you for choosing ELG-SPIDERS Global Technologies. For assistance, contact binelgazwa@gmail.com.</p>'+
+    '<script>window.onload=()=>window.print();<\/script></body></html>';
+
+  win.document.open();
+  win.document.write(documentHTML);
+  win.document.close();
+}
+
+$("invoicesList").addEventListener("click",event=>{
+  const button=event.target.closest(".print-client-invoice");
+  if(button)printClientInvoice(button.dataset.id);
+});
+
+$("refreshProjects").addEventListener("click",()=>{loadProjects();loadInvoices();});
+$("refreshInvoices").addEventListener("click",loadInvoices);
+
+$("copyId").addEventListener("click",async()=>{
+  try{
+    await navigator.clipboard.writeText(currentUser.id);
+    $("copyId").textContent="Copied!";
+  }catch(_){
+    $("projectNotice").textContent="Select and copy the account ID shown above.";
+  }
+});
+
+$("signOut").addEventListener("click",async()=>{
+  await db.auth.signOut();
+  showSignedOut("You have signed out.");
+});
+
+async function init(){
+  try{
+    const {data,error}=await db.auth.getSession();
+    if(error)throw error;
+    if(data.session)showSignedIn(data.session.user);
+  }catch(error){
+    showSignedOut("Could not restore your session. Please sign in again.");
+  }
+}
+
+init();
+</script>
+</body>
+</html>

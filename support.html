@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#05080e">
+<meta name="description" content="Secure customer support and messaging center for ELG-SPIDERS Global Technologies.">
+<title>Support Center | ELG-SPIDERS</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#05080e;--panel:#101e30;--panel2:#0a1523;--blue:#087cff;--light:#49bdff;--text:#e4edf8;--muted:#9aacc2;--line:#234363;--green:#38d99a}
+*{box-sizing:border-box;margin:0;padding:0}body{min-height:100vh;background:radial-gradient(circle at 85% 0%,#0b2340 0,transparent 34%),var(--bg);color:var(--text);font-family:Inter,"Segoe UI",Arial,sans-serif;line-height:1.55}button,input,select,textarea{font:inherit}a{color:inherit;text-decoration:none}
+header{padding:15px clamp(15px,4vw,40px);background:rgba(7,15,26,.97);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:0;z-index:5}.brand{font-size:19px;font-weight:850}.brand span{color:var(--light)}header small{display:block;margin-top:2px;color:var(--light);font-size:9px;letter-spacing:3px}.headlinks{display:flex;gap:8px;flex-wrap:wrap}.headlinks a,.button{display:inline-block;padding:9px 13px;border-radius:8px;background:#1b3855;border:1px solid #315779;color:#fff;font-size:12px;font-weight:750}
+.container{width:min(1180px,95%);margin:25px auto 50px}.panel{background:linear-gradient(145deg,#101f32,#0a1421);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px;box-shadow:0 12px 34px #0003}.eyebrow{color:var(--light);font-size:10px;font-weight:850;letter-spacing:2.2px}h1,h2,h3{line-height:1.25}h1{font-size:clamp(26px,4vw,35px);margin:7px 0}h2{font-size:20px;margin-bottom:9px}h3{font-size:15px;color:var(--light);margin-bottom:5px}p,.muted{color:var(--muted)}
+button{border:0;border-radius:8px;padding:10px 14px;background:linear-gradient(135deg,var(--blue),#0754ad);color:white;font-weight:750;cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}.secondary{background:#1b3855;border:1px solid #315779}.outline{background:transparent;border:1px solid #3978a8;color:var(--light)}
+label{display:block;font-size:12px;font-weight:750;margin:11px 0 6px;color:#d9e7f7}input,select,textarea{display:block;width:100%;padding:11px 12px;color:white;background:#050b14;border:1px solid #294361;border-radius:8px;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--light);box-shadow:0 0 0 3px #49bdff1a}textarea{resize:vertical;min-height:95px}
+#authPanel{max-width:460px;margin:55px auto}.notice{margin-top:10px;color:var(--light);font-size:13px;overflow-wrap:anywhere}.helper{font-size:11px;margin-top:7px}.hidden{display:none!important}.topbar,.row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.accountline{font-size:12px;margin-top:5px}.layout{display:grid;grid-template-columns:minmax(280px,.82fr) minmax(0,1.5fr);gap:16px;align-items:start}.ticket-list{display:grid;gap:9px;margin-top:12px;max-height:680px;overflow:auto}.ticket-card{width:100%;text-align:left;padding:13px;background:#091522;border:1px solid #294361;border-radius:10px;color:var(--text)}.ticket-card.active{border-color:var(--light);background:#0b2035}.ticket-card strong{display:block;font-size:13px;margin-bottom:4px}.ticket-card small{color:var(--muted);font-size:11px}.badge{display:inline-block;padding:4px 9px;border-radius:30px;background:#102b45;color:#bfe7ff;border:1px solid #285e89;font-size:10px;font-weight:750}.priority-high{color:#ffd0a3;border-color:#8e572b;background:#392515}.empty{padding:22px;text-align:center;border:1px dashed #315779;border-radius:10px}.messages{display:flex;flex-direction:column;gap:10px;max-height:460px;overflow:auto;padding:5px 2px 14px}.bubble{max-width:min(88%,700px);padding:12px 14px;border-radius:12px;background:#0a1b2c;border:1px solid #294361;align-self:flex-start;overflow-wrap:anywhere}.bubble.mine{align-self:flex-end;background:#0b3159;border-color:#24629b}.bubble-head{display:flex;justify-content:space-between;gap:14px;color:var(--light);font-size:11px;font-weight:800;margin-bottom:5px}.bubble-time{color:#8da6bd;font-size:10px;font-weight:500;white-space:nowrap}.bubble-body{white-space:pre-wrap;font-size:13px}.ticket-head{border-bottom:1px solid var(--line);padding-bottom:13px;margin-bottom:13px}.compose{border-top:1px solid var(--line);padding-top:13px}.compose textarea{min-height:75px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.form-grid .full{grid-column:1/-1}.admin-status{max-width:180px}.foot{text-align:center;color:#71869e;font-size:11px;padding:18px}
+@media(max-width:780px){.layout{grid-template-columns:1fr}.ticket-list{max-height:320px}.messages{max-height:400px}}
+@media(max-width:560px){header{align-items:flex-start;flex-wrap:wrap}.brand{font-size:16px}.container{margin-top:16px}.panel{padding:15px}.headlinks a{font-size:10px;padding:8px 9px}.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}.bubble{max-width:96%}}
+</style>
+</head>
+<body>
+<header>
+  <a href="index.html"><div class="brand">✦ ELG-SPIDERS <span>SUPPORT</span></div><small>GLOBAL TECHNOLOGIES</small></a>
+  <nav class="headlinks" aria-label="Quick links"><a href="client-portal.html">Client Portal</a><a href="admin.html">Admin Dashboard</a><a href="index.html">Main Website</a></nav>
+</header>
+<main class="container">
+  <section id="authPanel" class="panel">
+    <span class="eyebrow">CUSTOMER CARE</span>
+    <h1>Support & Messaging Center</h1>
+    <p>Sign in with your existing Client Portal or administrator account to view support conversations.</p>
+    <form id="loginForm">
+      <label for="email">Email address</label><input id="email" type="email" autocomplete="username" required>
+      <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+      <button id="loginButton" type="submit" style="width:100%;margin-top:15px">Sign In</button>
+    </form>
+    <p id="loginNotice" class="notice" role="status"></p>
+    <p class="helper">New customers can create an account through the <a href="client-portal.html" style="color:#49bdff">Client Portal</a>, then return here to sign in.</p>
+  </section>
+
+  <section id="supportApp" class="hidden">
+    <div class="panel topbar">
+      <div><span class="eyebrow">ELG-SPIDERS CUSTOMER CARE</span><h1>Support Center</h1><p id="signedInAs" class="accountline"></p><p id="accountRole" class="helper"></p></div>
+      <div class="headlinks"><button id="refreshButton" class="secondary" type="button">↻ Refresh</button><button id="signOutButton" class="outline" type="button">Sign Out</button></div>
+    </div>
+
+    <div class="layout">
+      <aside>
+        <section id="newTicketPanel" class="panel">
+          <span class="eyebrow">NEW REQUEST</span><h2>Open a support ticket</h2>
+          <form id="ticketForm">
+            <label for="subject">Subject *</label><input id="subject" minlength="5" maxlength="160" placeholder="Briefly describe what you need" required>
+            <div class="form-grid">
+              <div><label for="category">Category</label><select id="category"><option>General</option><option>Project Update</option><option>Billing</option><option>Technical Support</option><option>Other</option></select></div>
+              <div><label for="priority">Priority</label><select id="priority"><option>Normal</option><option>High</option></select></div>
+            </div>
+            <label for="firstMessage">Message *</label><textarea id="firstMessage" minlength="1" maxlength="5000" placeholder="Tell us how we can help..." required></textarea>
+            <button id="createTicketButton" type="submit" style="width:100%;margin-top:13px">＋ Send Support Request</button>
+          </form>
+          <p id="ticketNotice" class="notice" role="status"></p>
+        </section>
+        <section class="panel">
+          <div class="row"><div><span class="eyebrow">CONVERSATIONS</span><h2>Support tickets</h2></div><span id="ticketCount" class="badge">0</span></div>
+          <div id="ticketList" class="ticket-list"><div class="empty"><p>Loading tickets...</p></div></div>
+        </section>
+      </aside>
+
+      <section class="panel" aria-live="polite">
+        <div id="emptyConversation" class="empty"><h2>Choose a conversation</h2><p>Select a support ticket to read messages and reply.</p></div>
+        <div id="conversation" class="hidden">
+          <div class="ticket-head">
+            <div class="row"><div><span class="eyebrow">SUPPORT CONVERSATION</span><h2 id="activeSubject"></h2><p id="activeMeta" class="helper"></p></div><div id="statusControl"></div></div>
+            <p id="activeTicketNotice" class="notice" role="status"></p>
+          </div>
+          <div id="messages" class="messages"><p>Loading messages...</p></div>
+          <form id="messageForm" class="compose">
+            <label for="messageBody">Your reply</label><textarea id="messageBody" maxlength="5000" placeholder="Write your message..." required></textarea>
+            <div class="row" style="margin-top:9px"><p id="messageNotice" class="helper">Keep messages focused on this support request.</p><button id="sendMessageButton" type="submit">Send Message →</button></div>
+          </form>
+        </div>
+      </section>
+    </div>
+  </section>
+</main>
+<footer class="foot">© <span id="year"></span> ELG-SPIDERS Global Technologies • Secure Support Center</footer>
+<script>
+"use strict";
+const SUPABASE_URL="https://njatlyndlgeqaxcfdyjt.supabase.co";
+const SUPABASE_KEY="sb_publishable_g86X2hlj8POilV_bkrKamg_ayct2k6c";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+let currentUser=null,isAdmin=false,tickets=[],activeTicketId=null;
+$('year').textContent=new Date().getFullYear();
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));}
+function dateTime(v){const d=new Date(v);return Number.isNaN(d.getTime())?"":d.toLocaleString();}
+function showLogin(message=""){currentUser=null;$('authPanel').classList.remove('hidden');$('supportApp').classList.add('hidden');$('loginNotice').textContent=message;}
+function showApp(user){currentUser=user;isAdmin=user.app_metadata?.role==='admin';$('authPanel').classList.add('hidden');$('supportApp').classList.remove('hidden');$('signedInAs').textContent='Signed in as '+(user.email||'account');$('accountRole').textContent=isAdmin?'Administrator view · You can review and reply to all support tickets.':'Customer view · You can access only your own support tickets.';$('newTicketPanel').classList.toggle('hidden',isAdmin);loadTickets();}
+async function verifySession(user){if(!user)return false;return true;}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('loginButton');b.disabled=true;b.textContent='Signing in...';$('loginNotice').textContent='';try{const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;showApp(data.user);}catch(err){$('loginNotice').textContent=err.message||'Sign-in failed.';}finally{b.disabled=false;b.textContent='Sign In';}});
+function renderTickets(){
+  $('ticketCount').textContent=String(tickets.length);
+  if(!tickets.length){$('ticketList').innerHTML='<div class="empty"><p>No support tickets yet.</p></div>';return;}
+  $('ticketList').innerHTML=tickets.map(t=>'<button type="button" class="ticket-card '+(t.id===activeTicketId?'active':'')+'" data-id="'+esc(t.id)+'"><strong>'+esc(t.subject)+'</strong><small>'+esc(t.category)+' · '+esc(dateTime(t.created_at))+'</small><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><span class="badge">'+esc(t.status)+'</span><span class="badge '+(t.priority==='High'?'priority-high':'')+'">'+esc(t.priority)+'</span></div></button>').join('');
+}
+async function loadTickets(preferredId){
+  if(!currentUser)return;
+  $('ticketList').innerHTML='<div class="empty"><p>Loading tickets...</p></div>';
+  try{
+    let query=db.from('support_tickets').select('id,created_by,subject,category,priority,status,created_at,updated_at').order('created_at',{ascending:false}).limit(200);
+    if(!isAdmin)query=query.eq('created_by',currentUser.id);
+    const {data,error}=await query;if(error)throw error;tickets=data||[];
+    if(preferredId)activeTicketId=preferredId;
+    if(!tickets.some(t=>t.id===activeTicketId))activeTicketId=tickets[0]?.id||null;
+    renderTickets();
+    if(activeTicketId)await openTicket(activeTicketId);else{$('conversation').classList.add('hidden');$('emptyConversation').classList.remove('hidden');}
+  }catch(err){$('ticketList').innerHTML='<div class="empty"><p>Could not load support tickets.</p></div>';$('ticketNotice').textContent=err.message||'Ticket loading failed.';}
+}
+async function openTicket(id){
+  const ticket=tickets.find(t=>t.id===id);if(!ticket)return;activeTicketId=id;renderTickets();
+  $('emptyConversation').classList.add('hidden');$('conversation').classList.remove('hidden');$('activeSubject').textContent=ticket.subject;
+  $('activeMeta').textContent=ticket.category+' · '+ticket.priority+' priority · Opened '+dateTime(ticket.created_at);
+  $('statusControl').innerHTML=isAdmin?'<label for="ticketStatus" style="margin:0 0 5px">Status</label><select id="ticketStatus" class="admin-status"><option '+(ticket.status==='Open'?'selected':'')+'>Open</option><option '+(ticket.status==='In Progress'?'selected':'')+'>In Progress</option><option '+(ticket.status==='Resolved'?'selected':'')+'>Resolved</option></select>':'<span class="badge">'+esc(ticket.status)+'</span>';
+  $('messageNotice').textContent=ticket.status==='Resolved'?'This ticket is resolved. Open a new ticket if you need further help.':'';
+  $('messageBody').disabled=ticket.status==='Resolved';$('sendMessageButton').disabled=ticket.status==='Resolved';
+  $('messages').innerHTML='<p>Loading conversation...</p>';
+  try{
+    const {data,error}=await db.from('support_messages').select('id,ticket_id,sender_id,body,created_at').eq('ticket_id',id).order('created_at',{ascending:true}).limit(500);
+    if(error)throw error;const rows=data||[];
+    if(!rows.length){$('messages').innerHTML='<div class="empty"><p>No messages in this ticket yet.</p></div>';return;}
+    $('messages').innerHTML=rows.map(m=>{const mine=m.sender_id===currentUser.id;const label=mine?'You':(isAdmin?'Customer':'ELG-SPIDERS Support');return '<article class="bubble '+(mine?'mine':'')+'"><div class="bubble-head"><span>'+label+'</span><span class="bubble-time">'+esc(dateTime(m.created_at))+'</span></div><div class="bubble-body">'+esc(m.body)+'</div></article>';}).join('');
+    $('messages').scrollTop=$('messages').scrollHeight;
+  }catch(err){$('messages').innerHTML='<div class="empty"><p>Could not load conversation messages.</p></div>';$('activeTicketNotice').textContent=err.message||'Message loading failed.';}
+}
+$('ticketList').addEventListener('click',e=>{const b=e.target.closest('.ticket-card');if(b)openTicket(b.dataset.id);});
+$('ticketForm').addEventListener('submit',async e=>{
+  e.preventDefault();if(!currentUser||isAdmin)return;const button=$('createTicketButton');button.disabled=true;button.textContent='Sending...';$('ticketNotice').textContent='';
+  try{
+    const ticketPayload={created_by:currentUser.id,subject:$('subject').value.trim(),category:$('category').value,priority:$('priority').value,status:'Open'};
+    const {data,error}=await db.from('support_tickets').insert([ticketPayload]).select('id').single();if(error)throw error;
+    const {error:messageError}=await db.from('support_messages').insert([{ticket_id:data.id,sender_id:currentUser.id,body:$('firstMessage').value.trim()}]);
+    $('ticketForm').reset();
+    if(messageError){$('ticketNotice').textContent='Your ticket was created, but the first message could not be sent: '+messageError.message;await loadTickets(data.id);return;}
+    $('ticketNotice').textContent='Support request created. You can continue the conversation here.';await loadTickets(data.id);
+  }catch(err){$('ticketNotice').textContent=err.message||'Could not create the support ticket.';}
+  finally{button.disabled=false;button.textContent='＋ Send Support Request';}
+});
+$('messageForm').addEventListener('submit',async e=>{
+  e.preventDefault();if(!currentUser||!activeTicketId)return;const body=$('messageBody').value.trim();if(!body)return;
+  const button=$('sendMessageButton');button.disabled=true;button.textContent='Sending...';$('activeTicketNotice').textContent='';
+  try{
+    const {error}=await db.from('support_messages').insert([{ticket_id:activeTicketId,sender_id:currentUser.id,body}]);if(error)throw error;
+    $('messageBody').value='';await openTicket(activeTicketId);
+  }catch(err){$('activeTicketNotice').textContent=err.message||'Could not send the message.';}
+  finally{const current=tickets.find(t=>t.id===activeTicketId);button.disabled=!!current&&current.status==='Resolved';button.textContent='Send Message →';}
+});
+$('statusControl').addEventListener('change',async e=>{
+  if(e.target.id!=='ticketStatus'||!isAdmin||!activeTicketId)return;const next=e.target.value;e.target.disabled=true;
+  try{const {error}=await db.from('support_tickets').update({status:next,updated_at:new Date().toISOString()}).eq('id',activeTicketId);if(error)throw error;$('activeTicketNotice').textContent='Ticket status updated.';await loadTickets(activeTicketId);}
+  catch(err){$('activeTicketNotice').textContent=err.message||'Could not update the ticket.';await loadTickets(activeTicketId);}
+});
+$('refreshButton').addEventListener('click',()=>loadTickets(activeTicketId));
+$('signOutButton').addEventListener('click',async()=>{await db.auth.signOut();showLogin('You have signed out.');});
+async function init(){try{const {data,error}=await db.auth.getSession();if(error)throw error;if(data.session&&await verifySession(data.session.user))showApp(data.session.user);else showLogin();}catch(err){showLogin('Could not restore your session. Please sign in again.');}}
+init();
+</script>
+</body>
+</html>

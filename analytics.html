@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#05080e">
+<meta name="description" content="Private ELG-SPIDERS Business Intelligence Centre">
+<title>Business Intelligence Centre | ELG-SPIDERS</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#05080e;--panel:#101e30;--panel2:#0a1523;--blue:#087cff;--light:#49bdff;--text:#e4edf8;--muted:#9aacc2;--line:#234363;--green:#38d99a;--amber:#f4bd58;--red:#ff7d87}
+*{box-sizing:border-box;margin:0;padding:0}body{min-height:100vh;background:radial-gradient(circle at 85% 0%,#0b2340 0,transparent 34%),var(--bg);color:var(--text);font-family:Inter,"Segoe UI",Arial,sans-serif;line-height:1.55}button,input,select{font:inherit}a{color:inherit;text-decoration:none}
+header{padding:15px clamp(16px,4vw,42px);background:rgba(7,15,26,.97);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:0;z-index:20}.brand{font-size:19px;font-weight:850}.brand span{color:var(--light)}header small{display:block;color:var(--light);font-size:9px;letter-spacing:3px}.header-actions,.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.container{width:min(1200px,94%);margin:25px auto 50px}.panel{background:linear-gradient(145deg,#101f32,#0a1421);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:17px;box-shadow:0 12px 34px #0003}.eyebrow{color:var(--light);font-size:10px;font-weight:800;letter-spacing:2.3px}h1{font-size:clamp(26px,4vw,36px);margin:6px 0}h2{font-size:19px;margin-bottom:12px}h3{font-size:15px;color:var(--light)}p,.muted{color:var(--muted)}button,.button{display:inline-block;border:0;border-radius:8px;padding:10px 14px;background:linear-gradient(135deg,var(--blue),#0754ad);color:#fff;font-weight:750;cursor:pointer;text-align:center}.secondary{background:#1b3855;border:1px solid #315779}button:disabled{opacity:.55;cursor:not-allowed}select,input{padding:10px 12px;color:white;background:#050b14;border:1px solid #294361;border-radius:8px;outline:none}select:focus,input:focus{border-color:var(--light)}label{font-size:12px;color:var(--muted);font-weight:700}.topbar,.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.notice{margin-top:10px;color:var(--light);font-size:13px;overflow-wrap:anywhere}.helper{font-size:11px;margin-top:7px;line-height:1.5}
+#loginPanel{max-width:440px;margin:60px auto}#loginPanel label{display:block;margin:12px 0 6px;color:var(--text)}#loginPanel input{display:block;width:100%}#app{display:none}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:17px 0}.stat{padding:16px;background:#091522;border:1px solid var(--line);border-radius:11px;min-width:0}.stat strong{display:block;font-size:clamp(22px,3vw,29px);color:var(--light);overflow-wrap:anywhere}.stat span{font-size:11px;color:var(--muted)}
+.grid-two{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}.currency-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.currency-card{padding:14px;background:#081421;border:1px solid var(--line);border-radius:10px}.currency-card h3{margin-bottom:8px}.currency-line{display:flex;justify-content:space-between;gap:9px;font-size:12px;padding:4px 0;color:var(--muted)}.currency-line strong{color:var(--text);text-align:right}
+.chart-wrap{height:245px;position:relative;margin-top:6px}.chart-wrap canvas{width:100%;height:100%;display:block}.legend{display:flex;gap:13px;flex-wrap:wrap;margin-top:12px}.legend span{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px}.dot{width:9px;height:9px;border-radius:3px;display:inline-block}.bar-list{display:grid;gap:13px}.bar-row{display:grid;grid-template-columns:115px minmax(0,1fr) 30px;gap:9px;align-items:center;font-size:12px}.bar-label{color:var(--muted);overflow-wrap:anywhere}.bar-track{height:10px;background:#1a3048;border-radius:20px;overflow:hidden}.bar-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#087cff,#49bdff)}.bar-value{text-align:right;color:var(--text);font-weight:750}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:570px}th,td{text-align:left;padding:11px 10px;border-bottom:1px solid rgba(93,163,225,.16);font-size:12px}th{color:var(--light);font-size:10px;text-transform:uppercase;letter-spacing:1px}td{color:var(--text)}.badge{display:inline-block;padding:4px 8px;border-radius:30px;background:#102b45;color:#bfe7ff;border:1px solid #285e89;font-size:10px;font-weight:750}.badge.paid,.badge.completed,.badge.resolved{color:#9af0cb;border-color:#236b54;background:#0b2a23}.badge.draft,.badge.open,.badge.planning{color:#f5d28e;border-color:#705622;background:#2b2110}.empty{padding:20px;text-align:center;border:1px dashed #315779;border-radius:10px;color:var(--muted)}.warning{padding:12px 14px;background:#2b2110;border:1px solid #705622;border-radius:9px;color:#f5d28e;font-size:12px;margin:12px 0}footer{text-align:center;color:#71869e;font-size:11px;padding:18px}
+@media(max-width:850px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-two{grid-template-columns:1fr}}
+@media(max-width:570px){header{align-items:flex-start;flex-wrap:wrap}.brand{font-size:16px}.container{margin-top:16px}.panel{padding:15px}.stats{gap:8px}.stat{padding:12px}.currency-grid{grid-template-columns:1fr}.bar-row{grid-template-columns:92px minmax(0,1fr) 25px}.chart-wrap{height:210px}.header-actions .button,.header-actions button{font-size:11px;padding:9px 10px}}
+</style>
+</head>
+<body>
+<header>
+  <div><div class="brand">✦ ELG-SPIDERS <span>INTELLIGENCE</span></div><small>GLOBAL TECHNOLOGIES</small></div>
+  <div class="header-actions"><a class="button secondary" href="admin.html">← Admin Dashboard</a><button id="signOutButton" class="secondary" type="button" hidden>Sign Out</button></div>
+</header>
+<main class="container">
+  <section id="loginPanel" class="panel">
+    <span class="eyebrow">PRIVATE BUSINESS REPORTING</span><h1>Business Intelligence Centre</h1>
+    <p>Sign in with your ELG-SPIDERS administrator account to view business analytics.</p>
+    <form id="loginForm">
+      <label for="email">Admin email</label><input id="email" type="email" autocomplete="username" required>
+      <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+      <button id="loginButton" type="submit" style="width:100%;margin-top:16px">Sign In</button>
+    </form>
+    <p id="loginNotice" class="notice" role="status"></p>
+  </section>
+
+  <section id="app">
+    <section class="panel topbar">
+      <div><span class="eyebrow">BUSINESS CONTROL CENTRE</span><h1>Business Overview</h1><p id="signedInAs" class="helper"></p></div>
+      <div class="actions"><label for="dateRange">Reporting period</label><select id="dateRange"><option value="30">Last 30 days</option><option value="90" selected>Last 90 days</option><option value="365">Last 12 months</option><option value="all">All available records</option></select><button id="refreshButton" type="button">↻ Refresh</button></div>
+    </section>
+
+    <div class="warning">Financial figures are calculated from invoice records and their current status. An invoice marked “Paid” is treated as recorded paid value; this page does not independently confirm bank transfers or payment-provider settlements.</div>
+
+    <section class="stats">
+      <div class="stat"><strong id="invoiceTotal">—</strong><span>Invoices in period</span></div>
+      <div class="stat"><strong id="paidInvoiceTotal">—</strong><span>Paid invoices</span></div>
+      <div class="stat"><strong id="activeProjectTotal">—</strong><span>Active projects</span></div>
+      <div class="stat"><strong id="openTicketTotal">—</strong><span>Open support tickets</span></div>
+      <div class="stat"><strong id="newEnquiryTotal">—</strong><span>New enquiries</span></div>
+      <div class="stat"><strong id="overdueInvoiceTotal">—</strong><span>Overdue invoices</span></div>
+      <div class="stat"><strong id="resolvedTicketTotal">—</strong><span>Resolved support tickets</span></div>
+      <div class="stat"><strong id="completedProjectTotal">—</strong><span>Completed projects</span></div>
+    </section>
+
+    <section class="grid-two">
+      <div class="panel">
+        <div class="row"><div><span class="eyebrow">INVOICE ACTIVITY</span><h2>Monthly invoice volume</h2></div><span class="badge">Last 12 months</span></div>
+        <div class="chart-wrap"><canvas id="invoiceChart" role="img" aria-label="Monthly invoice counts by status"></canvas></div>
+        <div class="legend"><span><i class="dot" style="background:#49bdff"></i>Paid</span><span><i class="dot" style="background:#f4bd58"></i>Draft / Sent</span><span><i class="dot" style="background:#ff7d87"></i>Cancelled</span></div>
+      </div>
+      <div class="panel">
+        <span class="eyebrow">FINANCIAL SNAPSHOT</span><h2>Invoice value by currency</h2>
+        <p class="helper">Paid and outstanding totals are shown separately to avoid mixing currencies.</p>
+        <div id="currencyBreakdown" class="currency-grid" style="margin-top:14px"><div class="empty">Loading invoice figures...</div></div>
+      </div>
+    </section>
+
+    <section class="grid-two">
+      <div class="panel"><span class="eyebrow">DELIVERY TRACKING</span><h2>Project status</h2><div id="projectBreakdown" class="bar-list"><div class="empty">Loading projects...</div></div></div>
+      <div class="panel"><span class="eyebrow">CUSTOMER CARE</span><h2>Support ticket status</h2><div id="ticketBreakdown" class="bar-list"><div class="empty">Loading tickets...</div></div></div>
+    </section>
+
+    <section class="panel">
+      <div class="row"><div><span class="eyebrow">LATEST RECORDS</span><h2>Recent invoices</h2></div><a class="button secondary" href="invoices.html">Open Invoice Generator ↗</a></div>
+      <div id="recentInvoices" class="table-wrap"><div class="empty">Loading recent invoices...</div></div>
+      <p id="reportNotice" class="notice" role="status"></p>
+    </section>
+  </section>
+</main>
+<footer>© <span id="year"></span> ELG-SPIDERS Global Technologies • Private business reporting</footer>
+<script>
+"use strict";
+const SUPABASE_URL="https://njatlyndlgeqaxcfdyjt.supabase.co";
+const SUPABASE_KEY="sb_publishable_g86X2hlj8POilV_bkrKamg_ayct2k6c";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+let currentUser=null;
+let resizeObserver=null;
+const COLORS={paid:"#49bdff",pending:"#f4bd58",cancelled:"#ff7d87"};
+$('year').textContent=new Date().getFullYear();
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));}
+function money(v,c){try{return new Intl.NumberFormat("en-NG",{style:"currency",currency:c||"NGN",maximumFractionDigits:2}).format(Number(v||0));}catch(_){return (c||"NGN")+" "+Number(v||0).toFixed(2);}}
+function showLogin(msg=""){$('loginPanel').style.display="block";$('app').style.display="none";$('signOutButton').hidden=true;$('loginNotice').textContent=msg;currentUser=null;}
+function showApp(user){currentUser=user;$('loginPanel').style.display="none";$('app').style.display="block";$('signOutButton').hidden=false;$('signedInAs').textContent="Signed in as "+(user.email||"administrator");loadAnalytics();}
+async function requireAdmin(user){if(!user||user.app_metadata?.role!=="admin"){await db.auth.signOut();showLogin("Access denied. This account does not have administrator permission.");return false;}return true;}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('loginButton');b.disabled=true;b.textContent="Signing in...";$('loginNotice').textContent="";try{const{data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;if(await requireAdmin(data.user))showApp(data.user);}catch(err){$('loginNotice').textContent=err.message||"Unable to sign in.";}finally{b.disabled=false;b.textContent="Sign In";}});
+$('signOutButton').addEventListener('click',async()=>{await db.auth.signOut();showLogin("You have signed out.");});
+function startDateForRange(){const v=$('dateRange').value;if(v==="all")return null;const d=new Date();d.setDate(d.getDate()-Number(v));return d.toISOString();}
+async function fetchRows(table,columns,dateColumn,cutoff){let q=db.from(table).select(columns).order(dateColumn,{ascending:false});if(cutoff)q=q.gte(dateColumn,cutoff);let rows=[],start=0,pageSize=1000;while(true){const{data,error}=await q.range(start,start+pageSize-1);if(error)throw error;const batch=data||[];rows=rows.concat(batch);if(batch.length<pageSize)break;start+=pageSize;if(rows.length>=5000)break;}return{rows,truncated:rows.length>=5000};}
+function countBy(rows,field,allowed){const result={};allowed.forEach(x=>result[x]=0);rows.forEach(r=>{if(Object.hasOwn(result,r[field]))result[r[field]]++;});return result;}
+function renderBars(targetId,counts,labels){const total=Object.values(counts).reduce((a,b)=>a+b,0);if(!total){$(targetId).innerHTML='<div class="empty">No records available.</div>';return;}$(targetId).innerHTML=labels.map(item=>{const n=counts[item.key]||0;const pct=total?Math.max(n?2:0,n/total*100):0;return '<div class="bar-row"><span class="bar-label">'+esc(item.label)+'</span><div class="bar-track"><div class="bar-fill" style="width:'+pct+'%;background:'+item.color+'"></div></div><span class="bar-value">'+n+'</span></div>';}).join("");}
+function currencyTotals(invoices){const result={};invoices.forEach(i=>{const c=i.currency||"NGN";if(!result[c])result[c]={paid:0,outstanding:0,paidCount:0,outstandingCount:0};if(i.status==="Paid"){result[c].paid+=Number(i.total||0);result[c].paidCount++;}else if(i.status==="Draft"||i.status==="Sent"){result[c].outstanding+=Number(i.total||0);result[c].outstandingCount++;}});return result;}
+function renderCurrencies(invoices){const vals=currencyTotals(invoices);const keys=Object.keys(vals).sort();if(!keys.length){$('currencyBreakdown').innerHTML='<div class="empty">No invoices in this reporting period.</div>';return;}$('currencyBreakdown').innerHTML=keys.map(c=>'<div class="currency-card"><h3>'+esc(c)+'</h3><div class="currency-line"><span>Recorded paid</span><strong>'+esc(money(vals[c].paid,c))+'</strong></div><div class="currency-line"><span>Outstanding</span><strong>'+esc(money(vals[c].outstanding,c))+'</strong></div><div class="currency-line"><span>Paid invoices</span><strong>'+vals[c].paidCount+'</strong></div><div class="currency-line"><span>Draft / Sent</span><strong>'+vals[c].outstandingCount+'</strong></div></div>').join("");}
+function drawInvoiceChart(invoices){const canvas=$('invoiceChart');const ctx=canvas.getContext('2d');const w=canvas.clientWidth||600,h=canvas.clientHeight||245,dpr=window.devicePixelRatio||1;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);const months=[];const now=new Date();for(let i=11;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({key:d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"),label:d.toLocaleDateString(undefined,{month:"short"}),paid:0,pending:0,cancelled:0});}const map=new Map(months.map(m=>[m.key,m]));invoices.forEach(i=>{const raw=i.created_at||i.issue_date;if(!raw)return;const d=new Date(raw);if(Number.isNaN(d.getTime()))return;const key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");const m=map.get(key);if(!m)return;if(i.status==="Paid")m.paid++;else if(i.status==="Cancelled")m.cancelled++;else m.pending++;});const max=Math.max(1,...months.map(m=>m.paid+m.pending+m.cancelled));const left=30,right=8,top=12,bottom=30,plotH=h-top-bottom,plotW=w-left-right;ctx.font="10px Arial";ctx.textBaseline="middle";for(let g=0;g<=3;g++){const y=top+plotH*g/3;ctx.strokeStyle="rgba(140,170,200,.17)";ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();ctx.fillStyle="#8fa4bb";ctx.textAlign="right";ctx.fillText(String(Math.round(max*(3-g)/3)),left-7,y);}const slot=plotW/months.length,bw=Math.min(22,slot*.58);months.forEach((m,i)=>{const x=left+i*slot+(slot-bw)/2;let y=top+plotH;const vals=[{n:m.paid,c:COLORS.paid},{n:m.pending,c:COLORS.pending},{n:m.cancelled,c:COLORS.cancelled}];vals.forEach(v=>{if(!v.n)return;const bh=v.n/max*plotH;y-=bh;ctx.fillStyle=v.c;ctx.fillRect(x,y,bw,Math.max(2,bh));});ctx.fillStyle="#9aacc2";ctx.textAlign="center";ctx.textBaseline="top";ctx.fillText(m.label,x+bw/2,h-bottom+8);});}
+function renderRecent(invoices){const items=[...invoices].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0)).slice(0,8);if(!items.length){$('recentInvoices').innerHTML='<div class="empty">No invoices found for this reporting period.</div>';return;}$('recentInvoices').innerHTML='<table><thead><tr><th>Invoice</th><th>Client</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead><tbody>'+items.map(i=>'<tr><td>'+esc(i.invoice_number)+'</td><td>'+esc(i.client_name)+'</td><td>'+esc(i.created_at?new Date(i.created_at).toLocaleDateString():i.issue_date)+'</td><td>'+esc(money(i.total,i.currency))+'</td><td><span class="badge '+(i.status||"").toLowerCase()+'">'+esc(i.status)+'</span></td></tr>').join("")+'</tbody></table>';}
+async function loadAnalytics(){if(!currentUser)return;$('reportNotice').textContent="Loading business records...";$('refreshButton').disabled=true;try{const cutoff=startDateForRange();const [inv,proj,tickets,enquiries]=await Promise.all([fetchRows('invoices','invoice_number,client_name,total,currency,status,created_at,issue_date,due_date','created_at',cutoff),fetchRows('client_projects','project_name,status,progress,created_at,client_email','created_at',null),fetchRows('support_tickets','subject,status,priority,created_at','created_at',null),fetchRows('customer_enquiries','status,created_at,requested_service','created_at',cutoff)]);const invoices=inv.rows,projects=proj.rows,support=tickets.rows,leads=enquiries.rows;const paid=invoices.filter(i=>i.status==='Paid');const overdue=invoices.filter(i=>(i.status==='Draft'||i.status==='Sent')&&i.due_date&&i.due_date<new Date().toISOString().slice(0,10));const activeProjects=projects.filter(p=>p.status==='Planning'||p.status==='In Progress'||p.status==='On Hold');const openTickets=support.filter(t=>t.status==='Open'||t.status==='In Progress');const newLeads=leads.filter(e=>e.status==='New');$('invoiceTotal').textContent=invoices.length;$('paidInvoiceTotal').textContent=paid.length;$('activeProjectTotal').textContent=activeProjects.length;$('openTicketTotal').textContent=openTickets.length;$('newEnquiryTotal').textContent=newLeads.length;$('overdueInvoiceTotal').textContent=overdue.length;$('resolvedTicketTotal').textContent=support.filter(t=>t.status==='Resolved').length;$('completedProjectTotal').textContent=projects.filter(p=>p.status==='Completed').length;renderCurrencies(invoices);renderBars('projectBreakdown',countBy(projects,'status',['Planning','In Progress','On Hold','Completed']),[{key:'Planning',label:'Planning',color:'#8ca7c0'},{key:'In Progress',label:'In Progress',color:'#49bdff'},{key:'On Hold',label:'On Hold',color:'#f4bd58'},{key:'Completed',label:'Completed',color:'#38d99a'}]);renderBars('ticketBreakdown',countBy(support,'status',['Open','In Progress','Resolved']),[{key:'Open',label:'Open',color:'#f4bd58'},{key:'In Progress',label:'In Progress',color:'#49bdff'},{key:'Resolved',label:'Resolved',color:'#38d99a'}]);drawInvoiceChart(invoices);renderRecent(invoices);const truncated=[inv,proj,tickets,enquiries].some(x=>x.truncated);$('reportNotice').textContent=(truncated?'Some lists reached the 5,000-record display cap. Narrow the reporting period for more focused invoice and enquiry results. ':'')+'Updated '+new Date().toLocaleString()+'.';}catch(err){$('reportNotice').textContent='Analytics could not be loaded: '+(err.message||'Please try again.');$('currencyBreakdown').innerHTML='<div class="empty">Data could not be loaded.</div>';}finally{$('refreshButton').disabled=false;}}
+$('refreshButton').addEventListener('click',loadAnalytics);$('dateRange').addEventListener('change',loadAnalytics);window.addEventListener('resize',()=>{if(currentUser){clearTimeout(resizeObserver);resizeObserver=setTimeout(loadAnalytics,180);}});
+async function init(){try{const{data,error}=await db.auth.getSession();if(error||!data.session){showLogin();return;}if(await requireAdmin(data.session.user))showApp(data.session.user);}catch(_){showLogin('Could not restore your session. Please sign in again.');}}
+init();
+</script>
+</body>
+</html>

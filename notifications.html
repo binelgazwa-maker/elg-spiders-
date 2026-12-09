@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#05080e">
+<meta name="description" content="Private activity and notifications centre for ELG-SPIDERS Global Technologies administrators.">
+<title>Notifications | ELG-SPIDERS Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#05080e;--panel:#101e30;--panel2:#0a1523;--blue:#087cff;--light:#49bdff;--text:#e4edf8;--muted:#9aacc2;--line:#234363;--green:#39d69a}
+*{box-sizing:border-box;margin:0;padding:0}body{min-height:100vh;background:radial-gradient(circle at 85% 0%,#0b2340 0,transparent 34%),var(--bg);color:var(--text);font-family:Inter,"Segoe UI",Arial,sans-serif;line-height:1.55}button,input,select{font:inherit}a{color:inherit;text-decoration:none}
+header{padding:16px clamp(15px,4vw,40px);background:rgba(7,15,26,.97);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:14px;position:sticky;top:0;z-index:5}.brand{font-size:19px;font-weight:850}.brand span{color:var(--light)}header small{display:block;margin-top:2px;color:var(--light);font-size:9px;letter-spacing:3px}.headlinks{display:flex;gap:8px;flex-wrap:wrap}.headlinks a,.headlinks button{display:inline-block;padding:9px 12px;border-radius:8px;background:#1b3855;border:1px solid #315779;color:#fff;font-size:12px;font-weight:750}
+.container{width:min(1040px,95%);margin:28px auto 55px}.panel{background:linear-gradient(145deg,#101f32,#0a1421);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:17px;box-shadow:0 12px 34px #0003}.eyebrow{color:var(--light);font-size:10px;font-weight:850;letter-spacing:2.2px}h1,h2,h3{line-height:1.25}h1{font-size:clamp(27px,4vw,36px);margin:7px 0}h2{font-size:21px;margin-bottom:6px}p,.muted{color:var(--muted)}button{border:0;border-radius:8px;padding:10px 14px;background:linear-gradient(135deg,var(--blue),#0754ad);color:white;font-weight:750;cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}.secondary{background:#1b3855;border:1px solid #315779}.outline{background:transparent;border:1px solid #3978a8;color:var(--light)}
+#loginPanel{max-width:440px;margin:65px auto}label{display:block;font-size:12px;font-weight:750;margin:12px 0 6px;color:#d9e7f7}input{display:block;width:100%;padding:11px 12px;color:white;background:#050b14;border:1px solid #294361;border-radius:8px;outline:none}input:focus{border-color:var(--light);box-shadow:0 0 0 3px #49bdff1a}.notice{margin-top:10px;color:var(--light);font-size:13px;overflow-wrap:anywhere}.helper{font-size:11px;margin-top:7px}.hidden{display:none!important}.topbar,.toolbar{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.signed{font-size:12px;margin-top:6px}.toolbar{align-items:center;margin-top:16px}.filters{display:flex;gap:7px;flex-wrap:wrap}.filters button{background:#10253b;border:1px solid #294a6c;color:#cfe3f9}.filters button.active{background:var(--blue);border-color:var(--blue);color:#fff}.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:17px 0}.stat{padding:15px;background:#091522;border:1px solid var(--line);border-radius:11px}.stat strong{display:block;font-size:26px;color:var(--light)}.stat span{font-size:11px;color:var(--muted)}.notification{padding:16px;background:var(--panel2);border:1px solid #294361;border-radius:11px;margin:11px 0;display:flex;gap:13px;align-items:flex-start}.notification.unread{border-color:#317db4;background:#0b1d30}.dot{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:var(--light);margin-top:7px}.notification.read .dot{background:#61788c}.content{flex:1;min-width:0}.content h3{font-size:15px;color:#e8f4ff;margin-bottom:4px}.content p{font-size:13px;overflow-wrap:anywhere}.meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:9px}.badge{display:inline-block;padding:4px 9px;border-radius:30px;background:#102b45;color:#bfe7ff;border:1px solid #285e89;font-size:10px;font-weight:750}.time{font-size:10px;color:#8da6bd}.item-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.item-actions a,.item-actions button{font-size:11px;padding:7px 10px}.item-actions a{display:inline-block;border-radius:7px;background:#1b3855;border:1px solid #315779}.empty{padding:28px;text-align:center;border:1px dashed #315779;border-radius:10px}.count-pill{display:inline-block;padding:4px 9px;border-radius:20px;background:#173c5c;border:1px solid #3579a8;color:#cfeaff;font-size:11px;font-weight:800}.foot{text-align:center;color:#71869e;font-size:11px;padding:18px}
+@media(max-width:620px){header{align-items:flex-start;flex-wrap:wrap}.brand{font-size:17px}.container{margin-top:17px}.panel{padding:16px}.summary{grid-template-columns:1fr 1fr}.notification{padding:13px}.headlinks a,.headlinks button{font-size:10px;padding:8px 9px}}
+</style>
+</head>
+<body>
+<header>
+  <a href="admin.html"><div class="brand">✦ ELG-SPIDERS <span>ALERTS</span></div><small>GLOBAL TECHNOLOGIES</small></a>
+  <nav class="headlinks" aria-label="Admin links"><a href="admin.html">Admin Dashboard</a><a href="analytics.html">Business Intelligence</a><a href="support.html">Support Center</a><button id="signOutButton" type="button" class="outline" hidden>Sign Out</button></nav>
+</header>
+<main class="container">
+  <section id="loginPanel" class="panel">
+    <span class="eyebrow">PRIVATE ADMINISTRATION</span><h1>Notifications Center</h1><p>Sign in with your administrator account to view business activity alerts.</p>
+    <form id="loginForm">
+      <label for="email">Admin email</label><input id="email" type="email" autocomplete="username" required>
+      <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+      <button id="loginButton" type="submit" style="width:100%;margin-top:15px">Sign In</button>
+    </form>
+    <p id="loginNotice" class="notice" role="status"></p>
+  </section>
+
+  <section id="app" class="hidden">
+    <div class="panel">
+      <div class="topbar"><div><span class="eyebrow">BUSINESS ACTIVITY</span><h1>Notifications Center</h1><p>Review new enquiries, projects, invoices and customer support activity.</p><p id="signedInAs" class="signed"></p></div><div class="headlinks"><button id="refreshButton" type="button">↻ Refresh</button></div></div>
+      <div class="summary">
+        <div class="stat"><strong id="totalCount">0</strong><span>Loaded notifications</span></div>
+        <div class="stat"><strong id="unreadCount">0</strong><span>Unread notifications</span></div>
+        <div class="stat"><strong id="todayCount">0</strong><span>Received today</span></div>
+      </div>
+      <div class="toolbar"><div class="filters" aria-label="Filter notifications"><button type="button" class="active" data-filter="all">All</button><button type="button" data-filter="unread">Unread</button><button type="button" data-filter="read">Read</button></div><button id="markAllButton" type="button" class="secondary">Mark all as read</button></div>
+      <p id="pageNotice" class="notice" role="status"></p>
+    </div>
+    <section class="panel"><div class="topbar"><div><span class="eyebrow">ACTIVITY FEED</span><h2>Recent business alerts</h2><p class="helper">New database activity appears here automatically. The feed refreshes periodically.</p></div><span id="newBadge" class="count-pill">0 unread</span></div><div id="notificationList"><div class="empty"><p>Loading notifications...</p></div></div></section>
+  </section>
+</main>
+<footer class="foot">© <span id="year"></span> ELG-SPIDERS Global Technologies · Private administration area</footer>
+<script>
+"use strict";
+const SUPABASE_URL="https://njatlyndlgeqaxcfdyjt.supabase.co";
+const SUPABASE_KEY="sb_publishable_g86X2hlj8POilV_bkrKamg_ayct2k6c";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+let currentUser=null,notifications=[],activeFilter='all',refreshTimer=null;
+$('year').textContent=new Date().getFullYear();
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));}
+function showLogin(message=''){currentUser=null;if(refreshTimer)clearInterval(refreshTimer);$('loginPanel').classList.remove('hidden');$('app').classList.add('hidden');$('signOutButton').hidden=true;$('loginNotice').textContent=message;}
+function showApp(user){currentUser=user;$('loginPanel').classList.add('hidden');$('app').classList.remove('hidden');$('signOutButton').hidden=false;$('signedInAs').textContent='Signed in as '+(user.email||'administrator');loadNotifications();if(refreshTimer)clearInterval(refreshTimer);refreshTimer=setInterval(()=>loadNotifications(true),45000);}
+async function verifyAdmin(){const {data,error}=await db.auth.getUser();if(error)throw error;const user=data?.user;if(!user||user.app_metadata?.role!=='admin')throw new Error('Access denied. This account does not have administrator permission.');return user;}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('loginButton');b.disabled=true;b.textContent='Signing in...';$('loginNotice').textContent='';try{const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;const user=await verifyAdmin();showApp(user);}catch(err){await db.auth.signOut();$('loginNotice').textContent=err.message||'Unable to sign in.';}finally{b.disabled=false;b.textContent='Sign In';}});
+function friendlyType(type){return ({new_enquiry:'Customer enquiry',project_created:'Project created',project_updated:'Project updated',new_support_ticket:'Support ticket',new_support_message:'Support message',invoice_created:'Invoice created',invoice_updated:'Invoice updated'})[type]||'Business activity';}
+function relativeTime(value){const d=new Date(value);if(Number.isNaN(d.getTime()))return 'Time unavailable';const seconds=Math.max(0,Math.floor((Date.now()-d.getTime())/1000));if(seconds<60)return 'Just now';if(seconds<3600)return Math.floor(seconds/60)+' min ago';if(seconds<86400)return Math.floor(seconds/3600)+' hr ago';if(seconds<7*86400)return Math.floor(seconds/86400)+' days ago';return d.toLocaleString();}
+function safeTarget(path){return ['admin.html','support.html','invoices.html'].includes(path)?path:'admin.html';}
+function render(){
+  const unread=notifications.filter(n=>!n.read_at).length;
+  const today=new Date();today.setHours(0,0,0,0);
+  const todayCount=notifications.filter(n=>new Date(n.created_at)>=today).length;
+  $('totalCount').textContent=notifications.length;$('unreadCount').textContent=unread;$('todayCount').textContent=todayCount;$('newBadge').textContent=unread+' unread';
+  $('markAllButton').disabled=unread===0;
+  let rows=notifications;
+  if(activeFilter==='unread')rows=rows.filter(n=>!n.read_at);
+  if(activeFilter==='read')rows=rows.filter(n=>!!n.read_at);
+  if(!rows.length){$('notificationList').innerHTML='<div class="empty"><h2>All clear</h2><p>No '+(activeFilter==='all'?'notifications':activeFilter+' notifications')+' to display.</p></div>';return;}
+  $('notificationList').innerHTML=rows.map(n=>{
+    const target=safeTarget(n.target_path);
+    const date=new Date(n.created_at);
+    return '<article class="notification '+(n.read_at?'read':'unread')+'"><span class="dot" aria-hidden="true"></span><div class="content"><h3>'+esc(n.title)+'</h3><p>'+esc(n.body)+'</p><div class="meta"><span class="badge">'+esc(friendlyType(n.event_type))+'</span><span class="time" title="'+esc(date.toLocaleString())+'">'+esc(relativeTime(n.created_at))+'</span>'+(n.read_at?'<span class="time">Read</span>':'<span class="badge">New</span>')+'</div><div class="item-actions"><a href="'+target+'">Open related section →</a>'+(n.read_at?'':'<button type="button" class="secondary mark-one" data-id="'+esc(n.id)+'">Mark as read</button>')+'</div></div></article>';
+  }).join('');
+}
+async function loadNotifications(silent=false){if(!currentUser)return;if(!silent)$('notificationList').innerHTML='<div class="empty"><p>Loading notifications...</p></div>';try{const {data,error}=await db.from('admin_notifications').select('id,event_type,title,body,record_id,target_path,read_at,created_at').order('created_at',{ascending:false}).limit(200);if(error)throw error;notifications=data||[];render();if(!silent)$('pageNotice').textContent='Notifications refreshed.';}catch(err){$('notificationList').innerHTML='<div class="empty"><p>Could not load notifications.</p></div>';if(!silent)$('pageNotice').textContent=err.message||'Notification loading failed.';}}
+document.querySelectorAll('[data-filter]').forEach(btn=>btn.addEventListener('click',()=>{activeFilter=btn.dataset.filter;document.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',b===btn));render();}));
+$('notificationList').addEventListener('click',async e=>{const b=e.target.closest('.mark-one');if(!b)return;const id=b.dataset.id;b.disabled=true;try{const {error}=await db.from('admin_notifications').update({read_at:new Date().toISOString()}).eq('id',id);if(error)throw error;notifications=notifications.map(n=>n.id===id?{...n,read_at:new Date().toISOString()}:n);render();$('pageNotice').textContent='Notification marked as read.';}catch(err){b.disabled=false;$('pageNotice').textContent=err.message||'Could not update notification.';}});
+$('markAllButton').addEventListener('click',async()=>{const b=$('markAllButton');b.disabled=true;try{const now=new Date().toISOString();const {error}=await db.from('admin_notifications').update({read_at:now}).is('read_at',null);if(error)throw error;notifications=notifications.map(n=>n.read_at?n:{...n,read_at:now});render();$('pageNotice').textContent='All notifications marked as read.';}catch(err){$('pageNotice').textContent=err.message||'Could not mark notifications as read.';b.disabled=false;}});
+$('refreshButton').addEventListener('click',()=>loadNotifications());
+$('signOutButton').addEventListener('click',async()=>{await db.auth.signOut();showLogin('You have signed out.');});
+async function initialise(){try{const {data,error}=await db.auth.getSession();if(error||!data.session){showLogin();return;}const user=await verifyAdmin();showApp(user);}catch(err){await db.auth.signOut();showLogin(err.message||'Please sign in again.');}}
+initialise();
+</script>
+</body>
+</html>
